@@ -25,7 +25,7 @@ uvicorn app.main:app --reload --port 8010   # 8000 queda libre para otros proyec
 
 - API y contrato interactivo: <http://localhost:8010/docs>
 - Salud y modos: <http://localhost:8010/health> → `email_mode` (`console`/`resend`) y `flights_mode` (`mock`/`aerodatabox`)
-- Tests: `python -m pytest -q` (46 en verde)
+- Tests: `python -m pytest -q` (51 en verde)
 
 ### Panel web del personal (React)
 Requiere **Node.js 20 o más nuevo**. En otra terminal:
@@ -73,6 +73,7 @@ python scripts/export_elevenlabs_tools.py https://TU-URL
 | Integración | Sin clave | Con clave |
 |---|---|---|
 | Correo | `console`: se registra en `email_deliveries` y se loguea | `RESEND_API_KEY` + `RESEND_FROM_EMAIL` de un dominio verificado |
+| Estado de entrega (opcional) | la pantalla Correos muestra «Aceptado por el proveedor» | webhook de Resend → `https://TU-TUNEL/v1/integrations/resend/webhook` + `RESEND_WEBHOOK_SECRET` (whsec_…): pasa a «Entregado» o «Rebotó» |
 | Vuelos | `mock`: tabla en `integrations/flights.py` | `RAPIDAPI_KEY` (AeroDataBox, plan gratuito) |
 
 > ⚠️ Sin dominio verificado, Resend solo deja enviar desde su remitente de prueba, y únicamente

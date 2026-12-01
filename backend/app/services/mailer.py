@@ -17,7 +17,7 @@ def send_tracked(
             EmailDelivery.transfer_request_id == transfer_request_id,
             EmailDelivery.kind == kind, EmailDelivery.schedule_version == schedule_version,
         ))
-        if existing and existing.status in ("sent", "console"):
+        if existing and existing.status in ACCEPTED_STATUSES:
             return existing  # doble clic: no se manda dos veces
         if existing:  # reintento de un fallo
             delivery = existing
@@ -42,8 +42,12 @@ def send_tracked(
     return delivery
 
 
+# "sent" lo pone el envío; "delayed"/"delivered" llegan después por el webhook de Resend.
+ACCEPTED_STATUSES = ("sent", "console", "delayed", "delivered")
+
+
 def delivered(delivery: EmailDelivery) -> bool:
-    return delivery.status in ("sent", "console")
+    return delivery.status in ACCEPTED_STATUSES
 
 
 def wrap_html(title: str, body: str) -> str:

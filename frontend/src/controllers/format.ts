@@ -163,6 +163,11 @@ export const EMAIL_STATUS_LABEL: Record<string, string> = {
   sent: "Aceptado por el proveedor",
   console: "Modo demo · no salió",
   failed: "Falló",
+  delayed: "Demorado · Resend reintenta",
+  delivered: "Entregado al servidor del destinatario",
+  bounced: "Rebotó",
+  complained: "Marcado como spam",
+  suppressed: "Suprimido por Resend",
 };
 
 export const EMAIL_KIND_LABEL: Record<string, string> = {

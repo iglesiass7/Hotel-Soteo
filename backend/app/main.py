@@ -4,7 +4,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import admin, admin_views, agent, checkout, reception, staff
+from .api import admin, admin_views, agent, checkout, integrations, reception, staff
 from .core.config import settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -20,7 +20,8 @@ app.add_middleware(
     allow_credentials=True, allow_methods=["*"], allow_headers=["*"],
 )
 
-for r in (agent.router, checkout.router, staff.router, reception.router, admin.router, admin_views.router):
+for r in (agent.router, checkout.router, staff.router, reception.router, admin.router, admin_views.router,
+          integrations.router):
     app.include_router(r)
 
 

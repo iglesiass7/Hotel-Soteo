@@ -7,7 +7,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/{ref}/follow-ups",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/room-requests/{ref}/follow-ups",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -63,7 +63,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/{ref}/amend",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/room-requests/{ref}/amend",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -134,7 +134,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/{ref}/cancel",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/room-requests/{ref}/cancel",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -187,7 +187,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/transfers/check-offer",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/transfers/check-offer",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -233,7 +233,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/booking-holds",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/booking-holds",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -359,7 +359,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/lost-items",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/lost-items",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -437,7 +437,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/room-requests",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -519,7 +519,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/leads",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/leads",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -567,7 +567,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/transfers",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/transfers",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -640,7 +640,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/guest-stays/search",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/guest-stays/search",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -680,7 +680,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/bookings/{reference}/status",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/bookings/{reference}/status",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -712,7 +712,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/flights",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/flights",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -748,7 +748,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/hotel-info",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/hotel-info",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -772,7 +772,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/lost-items/{ref}/status",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/lost-items/{ref}/status",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -804,7 +804,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/menu",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/menu",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -829,7 +829,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/nearby-places",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/nearby-places",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -857,7 +857,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/{ref}",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/room-requests/{ref}",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -890,7 +890,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/services/availability",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/services/availability",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -924,7 +924,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/search",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/room-requests/search",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -959,7 +959,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/lost-items/{ref}/match",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/lost-items/{ref}/match",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -991,7 +991,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/booking-price",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/booking-price",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1083,7 +1083,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/lost-items/{ref}/claimant-code",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/lost-items/{ref}/claimant-code",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1115,7 +1115,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/availability",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/availability",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1161,7 +1161,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/booking-holds/payment-email",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/booking-holds/payment-email",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1192,7 +1192,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/rooms/validate-context",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/rooms/validate-context",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1229,7 +1229,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/claimant-verifications",
+      "url": "https://assists-board-basketball-expenses.trycloudflare.com/v1/agent/claimant-verifications",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"

@@ -27,7 +27,9 @@ export default function Emails() {
       {demo ? (
         <Banner title="Modo demo: los correos no salen">Sin clave de Resend, cada aviso queda registrado acá y en la consola del backend, pero no llega a ninguna casilla.</Banner>
       ) : (
-        <Banner title="Enviado no significa recibido">El estado «aceptado» indica que Resend aceptó el mensaje. Los fallos quedan visibles para revisar.</Banner>
+        <Banner title="Enviado no significa recibido">
+          «Aceptado» indica que Resend tomó el mensaje. Con el webhook configurado, el estado pasa solo a «Entregado» o «Rebotó». Los fallos quedan visibles para revisar.
+        </Banner>
       )}
       <ErrorBanner error={error} />
       <section className="records" aria-labelledby="registros">
@@ -38,7 +40,7 @@ export default function Emails() {
           <div key={e.id} className="record-group">
             <RecordRow title={`EM-${String(e.id).padStart(3, "0")} · ${EMAIL_KIND_LABEL[e.kind] ?? e.kind}${e.booking_reference ? ` · ${e.booking_reference}` : ""}`}
               meta={`${dateTime(e.sent_at ?? e.created_at)} · para ${maskEmail(e.recipient)}`}
-              status={e.status === "failed" ? "Falló · revisar envío" : EMAIL_STATUS_LABEL[e.status] ?? e.status}
+              status={["failed", "bounced", "complained", "suppressed"].includes(e.status) ? `${EMAIL_STATUS_LABEL[e.status]} · revisar envío` : EMAIL_STATUS_LABEL[e.status] ?? e.status}
               actions={<Button tone="outline" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{open === e.id ? "Ocultar" : "Ver resultado"}</Button>} />
             {open === e.id && (
               <div className="record-detail">

@@ -2,7 +2,7 @@
   "_nota": "Workspace: Data Partner Hackathon LATAM. Si cambia la URL del túnel, hay que actualizar la url de cada tool.",
   "workspace": "Data Partner Hackathon LATAM",
   "secret_id_X-Agent-Secret": "Cm4LtBgHuMkwSKOPQfr3",
-  "base_url": "https://rrp-swap-depend-sec.trycloudflare.com",
+  "base_url": "https://assists-board-basketball-expenses.trycloudflare.com",
   "tools": {
     "add_room_request_follow_up": "tool_2101m8qsmzwwf56tbes8kymetgqd",
     "amend_room_request": "tool_3401m8qsn0pxerk8jj28tr649ekp",

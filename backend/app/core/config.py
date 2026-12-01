@@ -32,6 +32,8 @@ class Settings:
     # Correo (Resend). Sin clave → modo consola: se registra el envío como "console".
     resend_api_key: str = _env("RESEND_API_KEY")
     resend_from_email: str = _env("RESEND_FROM_EMAIL", "Hotel Soteo <onboarding@resend.dev>")
+    # Clave de firma del webhook de Resend (empieza con whsec_). Sin ella, el webhook responde 503.
+    resend_webhook_secret: str = _env("RESEND_WEBHOOK_SECRET")
 
     # Vuelos (AeroDataBox por RapidAPI). Sin clave → modo mock con vuelos de demo.
     rapidapi_key: str = _env("RAPIDAPI_KEY")

@@ -102,7 +102,7 @@ class EmailDelivery(Base):
     schedule_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     recipient: Mapped[str] = mapped_column(String(200))
     subject: Mapped[str] = mapped_column(String(200), default="")
-    status: Mapped[str] = mapped_column(String(20), default="queued")  # queued | sent | failed | console
+    status: Mapped[str] = mapped_column(String(20), default="queued")  # queued | sent | console | failed · webhook: delayed | delivered | bounced | complained | suppressed
     resend_email_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
