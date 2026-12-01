@@ -43,7 +43,7 @@ Para trabajar en el diseño con recarga automática: `npm run dev` y abrir <http
 ElevenLabs necesita HTTPS público. Lo más rápido es un túnel:
 
 ```bash
-cloudflared tunnel --url http://127.0.0.1:8010   # o: ngrok http 8010 (usar 127.0.0.1, no localhost)
+ngrok http 127.0.0.1:8010   # dominio fijo gratis: no cambia al reiniciar (usar 127.0.0.1, no localhost)
 ```
 
 Copiá la URL en `backend/.env` (`PUBLIC_BASE_URL=...`, ver `.env.example`), reiniciá y exportá las tools:
