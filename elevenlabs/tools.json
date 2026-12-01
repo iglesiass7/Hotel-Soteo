@@ -1,0 +1,1103 @@
+[
+  {
+    "type": "webhook",
+    "name": "add_room_request_follow_up",
+    "description": "Registra que el huésped volvió a llamar por la misma solicitud. No crea otro pedido.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/{ref}/follow-ups",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "path_params_schema": {
+        "ref": {
+          "type": "string",
+          "description": "ref"
+        }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "room_context_id": {
+            "type": "string",
+            "description": "room_context_id devuelto por validate_room_context (no leerlo en voz alta)"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motivo resumido en una frase"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Clave única de esta acción: conversation_id + nombre de la acción + número (repetirla si reintentás la misma acción)"
+          },
+          "conversation_id": {
+            "type": "string",
+            "dynamic_variable": "system__conversation_id",
+            "description": "ID de la conversación (variable de sistema)"
+          },
+          "new_priority": {
+            "type": "string",
+            "description": "Solo si el huésped informa un riesgo nuevo: urgent | medium | normal"
+          },
+          "new_priority_reason": {
+            "type": "string",
+            "description": "Por qué cambia la prioridad"
+          }
+        },
+        "required": [
+          "room_context_id",
+          "reason",
+          "idempotency_key"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "amend_room_request",
+    "description": "Cambia ítems/cantidades (pedido FINAL ya aclarado). Respeta applied / pending_staff_confirmation / rejected.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/{ref}/amend",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "path_params_schema": {
+        "ref": {
+          "type": "string",
+          "description": "ref"
+        }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "room_context_id": {
+            "type": "string",
+            "description": "room_context_id devuelto por validate_room_context (no leerlo en voz alta)"
+          },
+          "new_items": {
+            "type": "array",
+            "description": "Pedido FINAL con cantidades totales, ya aclarado con el huésped",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Nombre del plato tal como figura en get_menu, o del artículo (toalla, bata, almohada)"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "description": "Cantidad TOTAL"
+                }
+              },
+              "required": [
+                "name",
+                "quantity"
+              ]
+            }
+          },
+          "expected_version": {
+            "type": "integer",
+            "description": "Campo version devuelto al consultar la solicitud"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "true solo si el huésped confirmó explícitamente el resumen leído"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Clave única de esta acción: conversation_id + nombre de la acción + número (repetirla si reintentás la misma acción)"
+          }
+        },
+        "required": [
+          "room_context_id",
+          "new_items",
+          "expected_version",
+          "confirmed",
+          "idempotency_key"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "cancel_room_request",
+    "description": "Pide cancelar una solicitud. Respeta applied / pending_staff_confirmation / rejected.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/{ref}/cancel",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "path_params_schema": {
+        "ref": {
+          "type": "string",
+          "description": "ref"
+        }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "room_context_id": {
+            "type": "string",
+            "description": "room_context_id devuelto por validate_room_context (no leerlo en voz alta)"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motivo resumido en una frase"
+          },
+          "expected_version": {
+            "type": "integer",
+            "description": "Campo version devuelto al consultar la solicitud"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "true solo si el huésped confirmó explícitamente el resumen leído"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Clave única de esta acción: conversation_id + nombre de la acción + número (repetirla si reintentás la misma acción)"
+          }
+        },
+        "required": [
+          "room_context_id",
+          "reason",
+          "expected_version",
+          "confirmed",
+          "idempotency_key"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "check_transfer_offer",
+    "description": "Verifica con el vuelo real si hay traslado, la fecha real de recogida y el precio. Ofrecer solo si available=true.",
+    "assign_to": [
+      "publico.ventas"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/transfers/check-offer",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "description": "airport_to_hotel u hotel_to_airport"
+          },
+          "airport": {
+            "type": "string",
+            "description": "Código IATA (MDZ)"
+          },
+          "flight_number": {
+            "type": "string",
+            "description": "Número de vuelo"
+          },
+          "flight_date": {
+            "type": "string",
+            "description": "Fecha del vuelo YYYY-MM-DD"
+          },
+          "passengers": {
+            "type": "integer",
+            "description": "Cantidad de pasajeros"
+          }
+        },
+        "required": [
+          "direction",
+          "flight_number",
+          "flight_date",
+          "passengers"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "create_booking_hold",
+    "description": "Crea la pre-reserva tras confirmación explícita. Devuelve referencia y booking_context_id (no leerlo).",
+    "assign_to": [
+      "publico.ventas"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/booking-holds",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "description": "quote_id de la opción elegida en search_availability"
+          },
+          "guest_name": {
+            "type": "string",
+            "description": "Nombre y apellido del titular"
+          },
+          "document": {
+            "type": "string",
+            "description": "Número de documento (ficticio en la demo)"
+          },
+          "email": {
+            "type": "string",
+            "description": "Correo leído de vuelta y confirmado"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "true solo si el huésped confirmó explícitamente el resumen"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Clave única de esta acción, p. ej. conversation_id + '-hold'"
+          },
+          "conversation_id": {
+            "type": "string",
+            "dynamic_variable": "system__conversation_id",
+            "description": "ID de la conversación (variable de sistema)"
+          },
+          "transfers": {
+            "type": "array",
+            "description": "Trayectos de traslado aceptados (opcional)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "description": "airport_to_hotel u hotel_to_airport"
+                },
+                "airport": {
+                  "type": "string",
+                  "description": "Código IATA; el hotel atiende MDZ"
+                },
+                "flight_number": {
+                  "type": "string",
+                  "description": "Número de vuelo, p. ej. AR1402"
+                },
+                "flight_date": {
+                  "type": "string",
+                  "description": "Fecha del vuelo YYYY-MM-DD"
+                },
+                "passengers": {
+                  "type": "integer",
+                  "description": "Pasajeros de ese vuelo"
+                },
+                "price_cents": {
+                  "type": "integer",
+                  "description": "Precio devuelto por check_transfer_offer (centavos)"
+                },
+                "offer_version": {
+                  "type": "integer",
+                  "description": "offer_version devuelto por check_transfer_offer"
+                }
+              },
+              "required": [
+                "direction",
+                "flight_number",
+                "flight_date",
+                "passengers"
+              ]
+            }
+          }
+        },
+        "required": [
+          "quote_id",
+          "guest_name",
+          "document",
+          "email",
+          "confirmed",
+          "idempotency_key"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "create_lost_item_case",
+    "description": "Registra el reclamo con la descripción PROPIA del reclamante. Llamar antes de cualquier búsqueda.",
+    "assign_to": [
+      "publico.objetos"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/lost-items",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre y apellido"
+          },
+          "document": {
+            "type": "string",
+            "description": "Número de documento"
+          },
+          "reference": {
+            "type": "string",
+            "description": "Referencia si la recuerda"
+          },
+          "room_number": {
+            "type": "string",
+            "description": "Número de habitación si lo recuerda"
+          },
+          "category": {
+            "type": "string",
+            "description": "Tipo de objeto en una palabra: celular, billetera, pasaporte, campera..."
+          },
+          "brand": {
+            "type": "string",
+            "description": "Marca según el reclamante"
+          },
+          "color": {
+            "type": "string",
+            "description": "Color según el reclamante"
+          },
+          "distinctive_feature": {
+            "type": "string",
+            "description": "Rasgo poco común descripto por el reclamante"
+          },
+          "lost_place": {
+            "type": "string",
+            "description": "Dónde cree que lo perdió"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción libre adicional"
+          },
+          "contact_email": {
+            "type": "string",
+            "description": "Correo para avisos (opcional)"
+          },
+          "travel_within_hours": {
+            "type": "integer",
+            "description": "En cuántas horas viaja, si viaja pronto"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Clave única de esta acción: conversation_id + nombre de la acción + número (repetirla si reintentás la misma acción)"
+          }
+        },
+        "required": [
+          "name",
+          "document",
+          "category",
+          "idempotency_key"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "create_room_request",
+    "description": "Crea pedido de comida, toallas/batas, limpieza o avería, tras confirmar. El backend decide piso y equipo.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "room_context_id": {
+            "type": "string",
+            "description": "room_context_id devuelto por validate_room_context (no leerlo en voz alta)"
+          },
+          "type": {
+            "type": "string",
+            "description": "food | towels | housekeeping | amenities | maintenance"
+          },
+          "items": {
+            "type": "array",
+            "description": "Para comida: [{name, quantity}]. Para toallas/batas: [{name, quantity}]",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Nombre del plato tal como figura en get_menu, o del artículo (toalla, bata, almohada)"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "description": "Cantidad TOTAL"
+                }
+              },
+              "required": [
+                "name",
+                "quantity"
+              ]
+            }
+          },
+          "detail": {
+            "type": "string",
+            "description": "Descripción del pedido o del problema y si se puede entrar a la habitación"
+          },
+          "priority": {
+            "type": "string",
+            "description": "urgent | medium | normal según lo que cuenta el huésped"
+          },
+          "priority_reason": {
+            "type": "string",
+            "description": "Por qué se eligió esa prioridad"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "true solo si el huésped confirmó explícitamente el resumen leído"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Clave única de esta acción: conversation_id + nombre de la acción + número (repetirla si reintentás la misma acción)"
+          },
+          "conversation_id": {
+            "type": "string",
+            "dynamic_variable": "system__conversation_id",
+            "description": "ID de la conversación (variable de sistema)"
+          }
+        },
+        "required": [
+          "room_context_id",
+          "type",
+          "confirmed",
+          "idempotency_key"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "create_sales_lead",
+    "description": "Registra una oportunidad si no reserva (con o sin consentimiento) o un interés de mejora de categoría.",
+    "assign_to": [
+      "publico.ventas",
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/leads",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "need": {
+            "type": "string",
+            "description": "Qué buscaba la persona (categoría, fechas, motivo)"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motivo de no conversión"
+          },
+          "budget": {
+            "type": "string",
+            "description": "Presupuesto mencionado"
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "true si dio permiso para contactarla o registrar el interés"
+          },
+          "contact": {
+            "type": "string",
+            "description": "Correo o teléfono, solo con consentimiento"
+          },
+          "room_context_id": {
+            "type": "string",
+            "description": "Solo agente interno: para mejora de categoría"
+          }
+        },
+        "required": [
+          "need",
+          "consent"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "create_transfer_request",
+    "description": "Agrega un traslado a una reserva YA confirmada, tras confirmar el precio adicional.",
+    "assign_to": [
+      "publico.ventas"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/transfers",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "booking_context_id": {
+            "type": "string",
+            "description": "booking_context_id devuelto por create_booking_hold (no leerlo en voz alta)"
+          },
+          "leg": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "type": "string",
+                "description": "airport_to_hotel u hotel_to_airport"
+              },
+              "airport": {
+                "type": "string",
+                "description": "Código IATA; el hotel atiende MDZ"
+              },
+              "flight_number": {
+                "type": "string",
+                "description": "Número de vuelo, p. ej. AR1402"
+              },
+              "flight_date": {
+                "type": "string",
+                "description": "Fecha del vuelo YYYY-MM-DD"
+              },
+              "passengers": {
+                "type": "integer",
+                "description": "Pasajeros de ese vuelo"
+              },
+              "price_cents": {
+                "type": "integer",
+                "description": "Precio devuelto por check_transfer_offer (centavos)"
+              },
+              "offer_version": {
+                "type": "integer",
+                "description": "offer_version devuelto por check_transfer_offer"
+              }
+            },
+            "required": [
+              "direction",
+              "flight_number",
+              "flight_date",
+              "passengers"
+            ],
+            "description": "Trayecto de traslado verificado con check_transfer_offer"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "true solo si el huésped confirmó explícitamente el resumen leído"
+          }
+        },
+        "required": [
+          "booking_context_id",
+          "leg",
+          "confirmed"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "find_guest_stay",
+    "description": "Busca la estadía por nombre y documento (no prueba identidad).",
+    "assign_to": [
+      "publico.objetos"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/guest-stays/search",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre y apellido"
+          },
+          "document": {
+            "type": "string",
+            "description": "Número de documento"
+          },
+          "reference": {
+            "type": "string",
+            "description": "Referencia si la recuerda"
+          },
+          "room_number": {
+            "type": "string",
+            "description": "Número de habitación si lo recuerda"
+          }
+        },
+        "required": [
+          "name",
+          "document"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_booking_status",
+    "description": "Estado oficial de la reserva de esta conversación. Solo con booking_context_id.",
+    "assign_to": [
+      "publico.ventas"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/bookings/{reference}/status",
+      "method": "GET",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "path_params_schema": {
+        "reference": {
+          "type": "string",
+          "description": "reference"
+        }
+      },
+      "query_params_schema": {
+        "properties": {
+          "booking_context_id": {
+            "type": "string",
+            "description": "booking_context_id"
+          }
+        },
+        "required": [
+          "booking_context_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_flight_status",
+    "description": "Estado de un vuelo con fuente y hora de consulta.",
+    "assign_to": [
+      "publico.ventas"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/flights",
+      "method": "GET",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "query_params_schema": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "number"
+          },
+          "date": {
+            "type": "string",
+            "description": "date"
+          },
+          "airport": {
+            "type": "string",
+            "description": "airport"
+          }
+        },
+        "required": [
+          "number",
+          "date"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_hotel_info",
+    "description": "Datos vigentes del hotel: categorías y comodidades, servicios e inclusiones, políticas.",
+    "assign_to": [
+      "publico.ventas",
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/hotel-info",
+      "method": "GET",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "query_params_schema": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "categorias | servicios | politicas | todo"
+          }
+        },
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_lost_item_status",
+    "description": "Estado del caso; exige identidad verificada.",
+    "assign_to": [
+      "publico.objetos"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/lost-items/{ref}/status",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "path_params_schema": {
+        "ref": {
+          "type": "string",
+          "description": "ref"
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_menu",
+    "description": "Menú vigente con precios, alérgenos, stock y horario. No hay pastas.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/menu",
+      "method": "GET",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "query_params_schema": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "carnes | pescados | sushi | postres | bebidas"
+          }
+        },
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_nearby_places",
+    "description": "Lugares externos reales aprobados (parque, cerro, museo, restaurante). Sin convenio.",
+    "assign_to": [
+      "publico.ventas",
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/nearby-places",
+      "method": "GET",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "query_params_schema": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "restaurant | park | museum | viewpoint"
+          },
+          "preference": {
+            "type": "string",
+            "description": "p. ej. pasta, naturaleza"
+          }
+        },
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_room_request_status",
+    "description": "Estado real de una solicitud de la habitación.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/{ref}",
+      "method": "GET",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "path_params_schema": {
+        "ref": {
+          "type": "string",
+          "description": "ref"
+        }
+      },
+      "query_params_schema": {
+        "properties": {
+          "room_context_id": {
+            "type": "string",
+            "description": "room_context_id"
+          }
+        },
+        "required": [
+          "room_context_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_service_availability",
+    "description": "Si un servicio (desayuno, restaurante, spa, sauna, room_service, traslado) está abierto en una fecha y su horario.",
+    "assign_to": [
+      "publico.ventas",
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/services/availability",
+      "method": "GET",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "query_params_schema": {
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "desayuno | restaurante | spa | sauna | room_service | traslado"
+          },
+          "date": {
+            "type": "string",
+            "description": "Fecha local YYYY-MM-DD; por defecto hoy"
+          },
+          "direction": {
+            "type": "string",
+            "description": "Solo traslado: airport_to_hotel | hotel_to_airport"
+          }
+        },
+        "required": [
+          "service"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "list_room_requests_for_room",
+    "description": "Lista solicitudes recientes de la habitación validada para identificar cuál es.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/search",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "room_context_id": {
+            "type": "string",
+            "description": "room_context_id devuelto por validate_room_context (no leerlo en voz alta)"
+          },
+          "type": {
+            "type": "string",
+            "description": "Tipo: food | towels | housekeeping | amenities | maintenance"
+          },
+          "reference": {
+            "type": "string",
+            "description": "Referencia si la recuerda"
+          }
+        },
+        "required": [
+          "room_context_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "match_found_item",
+    "description": "Busca coincidencias con objetos encontrados. Solo tras verificar identidad.",
+    "assign_to": [
+      "publico.objetos"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/lost-items/{ref}/match",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "path_params_schema": {
+        "ref": {
+          "type": "string",
+          "description": "ref"
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "request_claimant_code",
+    "description": "Envía un código temporal al correo de la reserva (sin decir la dirección).",
+    "assign_to": [
+      "publico.objetos"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/lost-items/{ref}/claimant-code",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "path_params_schema": {
+        "ref": {
+          "type": "string",
+          "description": "ref"
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "search_availability",
+    "description": "Busca habitaciones libres y cotiza para fechas y huéspedes. Devuelve quote_id por opción.",
+    "assign_to": [
+      "publico.ventas"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/availability",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "check_in": {
+            "type": "string",
+            "description": "Fecha de entrada absoluta YYYY-MM-DD (confirmada con el huésped)"
+          },
+          "check_out": {
+            "type": "string",
+            "description": "Fecha de salida absoluta YYYY-MM-DD"
+          },
+          "adults": {
+            "type": "integer",
+            "description": "Cantidad de adultos"
+          },
+          "children": {
+            "type": "integer",
+            "description": "Cantidad de menores"
+          },
+          "conversation_id": {
+            "type": "string",
+            "dynamic_variable": "system__conversation_id",
+            "description": "ID de la conversación (variable de sistema)"
+          }
+        },
+        "required": [
+          "check_in",
+          "check_out",
+          "adults"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "send_payment_email",
+    "description": "Envía el correo con el enlace de pago de DEMOSTRACIÓN. Solo decir 'te lo envié' si status=ok.",
+    "assign_to": [
+      "publico.ventas"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/booking-holds/payment-email",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "booking_context_id": {
+            "type": "string",
+            "description": "booking_context_id devuelto por create_booking_hold (no leerlo en voz alta)"
+          },
+          "email": {
+            "type": "string",
+            "description": "Solo si el huésped corrigió el correo"
+          }
+        },
+        "required": [
+          "booking_context_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "validate_room_context",
+    "description": "Valida habitación + PIN y devuelve room_context_id (no leerlo). Necesario para pedidos.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/rooms/validate-context",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "room_number": {
+            "type": "string",
+            "description": "Número de habitación dicho por el huésped"
+          },
+          "pin": {
+            "type": "string",
+            "description": "PIN de demostración de la habitación"
+          },
+          "conversation_id": {
+            "type": "string",
+            "dynamic_variable": "system__conversation_id",
+            "description": "ID de la conversación (variable de sistema)"
+          }
+        },
+        "required": [
+          "room_number",
+          "pin"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "verify_claimant",
+    "description": "Valida el código que dice el reclamante (10 min, 5 intentos).",
+    "assign_to": [
+      "publico.objetos"
+    ],
+    "api_schema": {
+      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/claimant-verifications",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "case_reference": {
+            "type": "string",
+            "description": "Número de caso del reclamo (p. ej. LO-ABC123)"
+          },
+          "code": {
+            "type": "string",
+            "description": "Código de 6 dígitos que dice el reclamante"
+          }
+        },
+        "required": [
+          "case_reference",
+          "code"
+        ]
+      }
+    }
+  }
+]
