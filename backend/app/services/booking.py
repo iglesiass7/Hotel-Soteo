@@ -253,8 +253,12 @@ def send_payment_email(db: Session, booking_context_id: str, email: str | None) 
     if not mailer.delivered(delivery):
         raise ServiceError("email_delivery_failed", "No se pudo enviar el correo. No digas que se envió; ofrecé revisar la dirección o reintentar.",
                            {"delivery_status": delivery.status})
-    return {"delivery_status": delivery.status, "email_mode": settings.email_mode,
-            "_message": "El proveedor aceptó el correo con el enlace de pago de demostración. Pedile que lo abra y pulse «Pagar»."}
+    if delivery.status == "console":
+        msg = ("MODO DEMO SIN CORREO REAL: el correo NO salió (no hay proveedor configurado). No digas «te envié "
+               "el correo». Decí que en esta demo el enlace de pago lo abre quien presenta, desde el sistema.")
+    else:
+        msg = "El proveedor aceptó el correo con el enlace de pago de demostración. Pedile que lo abra y pulse «Pagar»."
+    return {"delivery_status": delivery.status, "email_mode": settings.email_mode, "_message": msg}
 
 
 def checkout_view(db: Session, token: str) -> Booking:

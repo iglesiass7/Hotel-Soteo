@@ -6,6 +6,8 @@
   El panel muestra el modo para que nadie crea que salió un correo real.
 """
 import logging
+import re
+from html import unescape
 
 import httpx
 
@@ -27,7 +29,13 @@ class EmailResult:
 def send_email(to: str, subject: str, html: str) -> EmailResult:
     if not settings.resend_api_key:
         CONSOLE_OUTBOX.append({"to": to, "subject": subject, "html": html})
-        log.info("[email:console] to=%s subject=%s", to, subject)
+        # Sin proveedor el correo NO sale: se muestra en la consola para que quien presenta
+        # pueda abrir el enlace o leer el código.
+        links = re.findall(r"href=['\"]([^'\"]+)['\"]", html)
+        text = unescape(re.sub(r"<[^>]+>", " ", html))
+        text = re.sub(r"\s+", " ", text).strip()
+        log.warning("[CORREO NO ENVIADO · modo demo sin Resend] para=%s | asunto=%s | %s%s",
+                    to, subject, text[:400], "".join(f" | ENLACE: {u}" for u in links))
         return EmailResult("console")
     try:
         resp = httpx.post(

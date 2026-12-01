@@ -112,8 +112,12 @@ def request_claimant_code(db: Session, case_ref: str) -> dict:
     db.commit()
     if not mailer.delivered(d):
         raise ServiceError("email_delivery_failed", "No se pudo enviar el código. Ofrecé verificación en recepción.")
-    return {"sent": True, "expires_minutes": settings.claimant_code_minutes,
-            "_message": "Envié un código de 6 dígitos al correo registrado en la reserva. Pedile que te lo diga. No digas la dirección."}
+    if d.status == "console":
+        msg = ("MODO DEMO SIN CORREO REAL: el código NO salió por correo (no hay proveedor). Decí que en esta demo "
+               "el código lo ve quien presenta en el sistema y pedile que te lo diga. No digas la dirección.")
+    else:
+        msg = "Envié un código de 6 dígitos al correo registrado en la reserva. Pedile que te lo diga. No digas la dirección."
+    return {"sent": True, "expires_minutes": settings.claimant_code_minutes, "_message": msg}
 
 
 def verify_claimant(db: Session, case_ref: str, code: str) -> dict:

@@ -204,3 +204,12 @@ def test_preferencia_de_camas_invalida(agent):
         "quote_id": opt["quote_id"], "guest_name": "Ana Prueba", "document": "12.345.678", "email": "ana@example.com",
         "confirmed": True, "idempotency_key": "k-camas2", "conversation_id": "c1", "bed_preference": "separadas"}).json()
     assert r["status"] == "error" and r["error_code"] == "invalid_bed_preference"
+
+
+def test_modo_consola_no_dice_que_se_envio(agent):
+    opt = _quote(agent)
+    ctx = _hold(agent, opt["quote_id"], key="k-consola")["data"]["booking_context_id"]
+    sent = agent.post("/v1/agent/booking-holds/payment-email", json={"booking_context_id": ctx}).json()
+    assert sent["status"] == "ok"
+    assert sent["data"]["delivery_status"] == "console"
+    assert "NO salió" in sent["message_for_agent"]

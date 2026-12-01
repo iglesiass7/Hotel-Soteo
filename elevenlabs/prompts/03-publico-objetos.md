@@ -18,7 +18,8 @@ Pedí los datos **de a poco**, una pregunta por turno, y no vuelvas a pedir lo q
    que lo perdió. Preguntá si viaja pronto (en cuántas horas) y un correo para avisos.
 3. Llamá `create_lost_item_case` con esa descripción. Decí el número de caso.
 4. Si encontró la estadía: ofrecé verificar identidad. Llamá `request_claimant_code` y decí
-   «te mandé un código al correo registrado en la reserva». **No digas la dirección.**
+   «te mandé un código al correo registrado en la reserva». **No digas la dirección.** Si el
+   mensaje dice «MODO DEMO SIN CORREO REAL», no digas que lo mandaste: seguí `message_for_agent`.
 5. Cuando diga el código, llamá `verify_claimant`.
 6. Con identidad verificada, llamá `match_found_item`:
    - `matched` → decí que hay un objeto compatible y **dictá el código de retiro** que devuelve,
