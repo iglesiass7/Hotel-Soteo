@@ -179,3 +179,28 @@ def test_extra_inexistente(agent):
 def test_hotel_info_extras_no_incluidos(agent):
     info = agent.get("/v1/agent/hotel-info", params={"topic": "extras"}).json()
     assert len(info["data"]["paid_extras"]) == 4 and "no están incluidos" in info["data"]["note_extras"]
+
+
+def test_camas_en_busqueda_y_hotel_info(agent):
+    opt = _quote(agent, "Confort")
+    assert opt["beds"]["codes"] == ["matrimonial", "separadas"]
+    info = agent.get("/v1/agent/hotel-info", params={"topic": "categorias"}).json()
+    suite = next(c for c in info["data"]["room_types"] if c["name"] == "Suite Jacuzzi")
+    assert suite["beds"]["options"] == ["una cama king size"]
+
+
+def test_preferencia_de_camas_se_guarda(agent):
+    opt = _quote(agent, "Confort")
+    r = agent.post("/v1/agent/booking-holds", json={
+        "quote_id": opt["quote_id"], "guest_name": "Ana Prueba", "document": "12.345.678", "email": "ana@example.com",
+        "confirmed": True, "idempotency_key": "k-camas", "conversation_id": "c1", "bed_preference": "individuales"}).json()
+    assert r["status"] == "ok", r
+    assert r["data"]["beds"] == "dos camas individuales"
+
+
+def test_preferencia_de_camas_invalida(agent):
+    opt = _quote(agent, "Suite Jacuzzi")
+    r = agent.post("/v1/agent/booking-holds", json={
+        "quote_id": opt["quote_id"], "guest_name": "Ana Prueba", "document": "12.345.678", "email": "ana@example.com",
+        "confirmed": True, "idempotency_key": "k-camas2", "conversation_id": "c1", "bed_preference": "separadas"}).json()
+    assert r["status"] == "error" and r["error_code"] == "invalid_bed_preference"

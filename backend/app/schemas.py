@@ -48,6 +48,7 @@ class BookingHoldIn(BaseModel):
     conversation_id: str | None = None
     transfers: list[TransferLegIn] = Field(default_factory=list, description="Trayectos de traslado aceptados (opcional)")
     extras: list[ExtraIn] = Field(default_factory=list, description="Extras con cargo confirmados: desayuno, almuerzo, cena, spa")
+    bed_preference: str | None = Field(None, description="Camas elegidas: matrimonial | separadas (según beds.codes de la categoría)")
 
 
 class PaymentEmailIn(BaseModel):

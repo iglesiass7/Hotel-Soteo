@@ -70,13 +70,21 @@ def seed():
     rt = {
         "Estándar": RoomType(name="Estándar", capacity=2, nightly_rate_cents=8_000_000,
                              description="Habitación simple, con las comodidades básicas.",
-                             amenities_json=["wifi", "baño privado"]),
+                             amenities_json=["wifi", "baño privado"],
+                             beds_json={"choices": {"matrimonial": "una cama matrimonial",
+                                                    "separadas": "dos camas individuales"},
+                                        "note": "Se elige al reservar: matrimonial o camas separadas."}),
         "Confort": RoomType(name="Confort", capacity=3, nightly_rate_cents=12_000_000,
                             description="Más comodidades: televisión y colchón de mayor confort.",
-                            amenities_json=["wifi", "baño privado", "TV", "colchón de mayor confort"]),
+                            amenities_json=["wifi", "baño privado", "TV", "colchón de mayor confort"],
+                            beds_json={"choices": {"matrimonial": "una cama matrimonial",
+                                                   "separadas": "dos camas individuales"},
+                                       "note": "Se elige al reservar. Para una tercera persona se suma una cama individual."}),
         "Suite Jacuzzi": RoomType(name="Suite Jacuzzi", capacity=4, nightly_rate_cents=18_000_000,
                                   description="La mejor categoría: todo lo de Confort más jacuzzi privado.",
-                                  amenities_json=["wifi", "baño privado", "TV", "colchón de mayor confort", "jacuzzi privado"]),
+                                  amenities_json=["wifi", "baño privado", "TV", "colchón de mayor confort", "jacuzzi privado"],
+                                  beds_json={"choices": {"king": "una cama king size"},
+                                             "note": "Cama king size; para 3 o 4 personas se suma un sofá cama doble."}),
     }
     db.add_all(rt.values())
     db.flush()

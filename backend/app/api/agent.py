@@ -94,7 +94,7 @@ def create_booking_hold(body: S.BookingHoldIn, db: Session = Depends(get_db)):
     return agent_call(booking.create_hold, db, quote_id=body.quote_id, guest_name=body.guest_name, document=body.document,
                       email=str(body.email), confirmed=body.confirmed, idempotency_key=body.idempotency_key,
                       conversation_id=body.conversation_id, transfers=[t.model_dump() for t in body.transfers],
-                      extras=[e.model_dump() for e in body.extras])
+                      extras=[e.model_dump() for e in body.extras], bed_preference=body.bed_preference)
 
 
 @router.post("/booking-holds/payment-email", summary="send_payment_email")

@@ -18,6 +18,7 @@ from ..core.timeutil import fmt_ars, hotel_today, now_utc
 from ..models import Booking, Quote, Room, RoomType
 from . import mailer
 from .notify import notify_reception
+from .hotel_info import beds_view
 
 ACTIVE_STATUSES = ("pending_demo_payment", "confirmed_demo_paid")
 
@@ -74,7 +75,7 @@ def search_availability(db: Session, check_in: date, check_out: date, adults: in
                   guest_count=guests, total_cents=total, expires_at=now_utc() + timedelta(minutes=settings.quote_minutes))
         db.add(q)
         options.append({
-            "quote_id": q.id, "room_type": rt.name, "amenities": rt.amenities_json, "nights": nights,
+            "quote_id": q.id, "room_type": rt.name, "amenities": rt.amenities_json, "beds": beds_view(rt), "nights": nights,
             "total_cents": total, "total_text": fmt_ars(total, rt.currency), "currency": rt.currency,
             "taxes": "incluidos (tarifa de demostración)", "rooms_left": left, "breakfast_included": False,
         })
@@ -133,7 +134,7 @@ def price_booking(db: Session, *, quote_id: str, extras: list[dict] | None, tran
 def create_hold(
     db: Session, *, quote_id: str, guest_name: str, document: str, email: str, confirmed: bool,
     idempotency_key: str, conversation_id: str | None, transfers: list[dict] | None = None,
-    extras: list[dict] | None = None,
+    extras: list[dict] | None = None, bed_preference: str | None = None,
 ) -> dict:
     if not confirmed:
         raise ServiceError("confirmation_required", "Antes de crear la pre-reserva resumí los datos y pedí confirmación explícita.")
@@ -146,6 +147,7 @@ def create_hold(
     nights = (quote.check_out - quote.check_in).days
     from .extras import price_extras
     extra_lines, extras_total = price_extras(db, extras, nights, quote.guest_count)
+    bed = resolve_bed_preference(rt, bed_preference)
     rooms = free_rooms(db, rt.id, quote.check_in, quote.check_out)
     if not rooms:
         raise ServiceError("no_availability", "Se ocupó la última habitación de esa categoría. Ofrecé otra categoría o fechas.")
@@ -165,7 +167,8 @@ def create_hold(
         guest_name=guest_name.strip(), document_lookup_hash=document_lookup_hash(doc), document_last3=doc[-3:],
         email=email.strip().lower(), check_in=quote.check_in, check_out=quote.check_out,
         adults=quote.guest_count, children=0,
-        extras_json={**({"transfers": legs} if legs else {}), **({"extras": extra_lines} if extra_lines else {})},
+        extras_json={**({"transfers": legs} if legs else {}), **({"extras": extra_lines} if extra_lines else {}),
+                     **({"bed": bed} if bed else {})},
         total_cents=quote.total_cents + transfer_total + extras_total, currency=rt.currency, status="pending_demo_payment",
         hold_expires_at=now_utc() + timedelta(minutes=settings.hold_minutes),
         conversation_id=conversation_id, idempotency_key=idempotency_key,
@@ -173,6 +176,26 @@ def create_hold(
     db.add(booking)
     db.commit()
     return _hold_result(booking, conversation_id or "")
+
+
+BED_ALIASES = {"matrimonial": "matrimonial", "doble": "matrimonial", "juntas": "matrimonial",
+               "separadas": "separadas", "individuales": "separadas", "twin": "separadas", "king": "king"}
+
+
+def resolve_bed_preference(rt, pref: str | None) -> dict | None:
+    choices = (rt.beds_json or {}).get("choices") or {}
+    if not choices:
+        return None
+    if not pref:
+        if len(choices) == 1:
+            code = next(iter(choices))
+            return {"code": code, "label": choices[code]}
+        return None  # sin preferencia: la asigna recepción
+    code = BED_ALIASES.get(pref.strip().lower(), pref.strip().lower())
+    if code not in choices:
+        raise ServiceError("invalid_bed_preference",
+                           f"La {rt.name} se ofrece con: {', '.join(choices.values())}. Preguntá cuál prefiere.")
+    return {"code": code, "label": choices[code]}
 
 
 def _hold_result(b: Booking, conversation_id: str) -> dict:
@@ -186,6 +209,7 @@ def _hold_result(b: Booking, conversation_id: str) -> dict:
                       for t in (b.extras_json or {}).get("transfers", [])],
         "extras": [{"name": e["name"], "persons": e["persons"], "subtotal_text": e["subtotal_text"]}
                    for e in (b.extras_json or {}).get("extras", [])],
+        "beds": ((b.extras_json or {}).get("bed") or {}).get("label"),
         "_message": (f"Pre-reserva {b.reference} creada por {fmt_ars(b.total_cents, b.currency)}. "
                      f"Vence en {settings.hold_minutes} minutos si no se completa el pago de demostración. "
                      "No leas en voz alta el booking_context_id."),
@@ -217,6 +241,7 @@ def send_payment_email(db: Session, booking_context_id: str, email: str | None) 
         f"<p>Hola {b.guest_name}, guardamos tu habitación {b.room.room_type.name} del "
         f"{b.check_in:%d/%m/%Y} al {b.check_out:%d/%m/%Y}.</p>"
         + "".join(f"<p>+ {e['name']} ({e['persons']} pers.): {e['subtotal_text']}</p>" for e in (b.extras_json or {}).get("extras", []))
+        + (f"<p>Camas: {((b.extras_json or {}).get('bed') or {}).get('label')}</p>" if (b.extras_json or {}).get("bed") else "")
         + f"<p>Total: <b>{fmt_ars(b.total_cents, b.currency)}</b></p>"
         f"<p><a href='{link}' style='background:#7a5c2e;color:#fff;padding:10px 18px;border-radius:6px;"
         f"text-decoration:none'>Ir al pago de demostración</a></p>"

@@ -15,6 +15,10 @@ los lugares externos son **reales**.
 | Confort | + TV, colchón de mayor confort | 120.000 |
 | Suite Jacuzzi | + jacuzzi privado (la mejor) | 180.000 |
 
+**Camas** (decisión del equipo, datos de demo):
+- Estándar y Confort: se elige al reservar, **matrimonial** o **dos individuales**. En Confort, para una tercera persona se suma una cama individual.
+- Suite Jacuzzi: cama **king size**; para 3 o 4 personas se suma un sofá cama doble.
+
 Todas tienen wifi y baño privado. **La tarifa es solo alojamiento.**
 
 ## Extras con cargo (decisión del equipo: cambia la spec v1.15)

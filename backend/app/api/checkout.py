@@ -37,12 +37,14 @@ def checkout_page(token: str, db: Session = Depends(get_db)):
         return _page("<p>La pre-reserva venció y el cupo quedó libre.</p>", 410)
     extras = "".join(f"<li>Traslado {escape(t['direction'].replace('_', ' '))} · vuelo {escape(t['flight_number'])}: "
                      f"{fmt_ars(t['price_cents'])}</li>" for t in (b.extras_json or {}).get("transfers", []))
+    bed_label = ((b.extras_json or {}).get("bed") or {}).get("label")
+    bed = f" · {escape(bed_label)}" if bed_label else ""
     paid = "".join(f"<li>{escape(e['name'])} · {e['persons']} pers. × {e['nights']} noche/s: {e['subtotal_text']}</li>"
                    for e in (b.extras_json or {}).get("extras", []))
     return _page(f"""
 <div class='demo'>Pago de demostración: no se cobrará dinero</div>
 <p>Reserva <b>{escape(b.reference)}</b> a nombre de {escape(b.guest_name)}</p>
-<ul><li>{escape(b.room.room_type.name)} · {b.check_in:%d/%m/%Y} → {b.check_out:%d/%m/%Y}</li>{paid}{extras}</ul>
+<ul><li>{escape(b.room.room_type.name)} · {b.check_in:%d/%m/%Y} → {b.check_out:%d/%m/%Y}{bed}</li>{paid}{extras}</ul>
 <p style='font-size:20px'>Total: <b>{fmt_ars(b.total_cents, b.currency)}</b></p>
 <form method='post' action='/checkout/{escape(token)}/simulate-payment'><button type='submit'>Pagar</button></form>""")
 

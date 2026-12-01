@@ -29,6 +29,8 @@ class RoomType(Base):
     currency: Mapped[str] = mapped_column(String(3), default="ARS")
     description: Mapped[str] = mapped_column(Text, default="")
     amenities_json: Mapped[list] = mapped_column(JSON, default=list)
+    # {"choices": {"matrimonial": "...", "separadas": "..."}, "note": "..."}
+    beds_json: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class Room(Base):

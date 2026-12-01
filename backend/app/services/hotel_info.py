@@ -17,11 +17,18 @@ SERVICE_ALIASES = {
 }
 
 
+def beds_view(rt) -> dict:
+    b = rt.beds_json or {}
+    return {"options": list((b.get("choices") or {}).values()), "codes": list((b.get("choices") or {}).keys()),
+            "note": b.get("note", "")}
+
+
 def room_types_summary(db: Session) -> list[dict]:
     out = []
     for rt in db.scalars(select(RoomType).order_by(RoomType.nightly_rate_cents)).all():
         out.append({
             "name": rt.name, "capacity": rt.capacity, "amenities": rt.amenities_json,
+            "beds": beds_view(rt),
             "base_nightly_rate": fmt_ars(rt.nightly_rate_cents, rt.currency),
             "description": rt.description,
         })

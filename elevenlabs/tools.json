@@ -334,6 +334,10 @@
               ],
               "description": "Extra con cargo"
             }
+          },
+          "bed_preference": {
+            "type": "string",
+            "description": "Camas elegidas: matrimonial | separadas (según beds.codes de la categoría)"
           }
         },
         "required": [
