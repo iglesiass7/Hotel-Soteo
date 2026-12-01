@@ -200,6 +200,7 @@ class FoundItemIn(BaseModel):
 class ManualIssueIn(BaseModel):
     found_item_id: int
     identity_checked: bool
+    note: str | None = None  # comprobación realizada; queda con empleado y fecha
 
 
 class RedeemIn(BaseModel):

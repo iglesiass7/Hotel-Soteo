@@ -166,8 +166,15 @@ def test_alertas_desactivadas(agent, login):
 
 
 def test_mejora_de_categoria_lead(agent, login):
+    rec = login("recepcion")
+    before = len(rec.get("/v1/reception/today").json()["upgrade_interests"])  # el seed trae uno de ejemplo
     ctx = _ctx(agent)["data"]["room_context_id"]
     r = agent.post("/v1/agent/leads", json={"need": "Pasar a Suite Jacuzzi", "consent": True, "room_context_id": ctx}).json()
     assert r["status"] == "ok"
-    today = login("recepcion").get("/v1/reception/today").json()
-    assert len(today["upgrade_interests"]) == 1
+    today = rec.get("/v1/reception/today").json()
+    assert len(today["upgrade_interests"]) == before + 1
+
+
+def test_pisos_para_el_selector(login):
+    floors = login("limpieza1").get("/v1/staff/floors").json()
+    assert [f["number"] for f in floors] == [1, 2, 3]

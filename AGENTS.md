@@ -23,6 +23,7 @@ Si escribís un endpoint, la regla de negocio vive en `services/`, nunca en el p
 | `backend/app/api/` | Routers: solo validan entrada y llaman servicios |
 | `backend/app/services/` | Lógica de negocio |
 | `backend/app/integrations/` | Resend (correo) y AeroDataBox (vuelos), sustituibles en tests |
+| `frontend/` | Panel del personal (React 19 + Vite, MVC): `models/` tipos, `controllers/` API y estado, `views/` componentes y pantallas. Rutas Sxx del Figma en `views/pages/routes.tsx` |
 | `.claude/skills/` | Criterio del equipo para tareas repetidas |
 
 ## Convenciones
@@ -34,6 +35,8 @@ Si escribís un endpoint, la regla de negocio vive en `services/`, nunca en el p
 - Toda operación que escribe por pedido del agente acepta `idempotency_key`.
 - Secretos (documento, PIN, códigos, token de checkout) se guardan como hash/HMAC.
 - Nunca deducir el piso del número de habitación: siempre `rooms.floor_id`.
+- SQLite usa `BEGIN IMMEDIATE`: código async (como el SSE) nunca consulta la base en el bucle de eventos; usa `asyncio.to_thread` y cierra la sesión antes de `yield`.
+- Panel: la UI no concede permisos. Cada pantalla muestra lo que el backend devuelve; si falta un dato, se agrega al endpoint, no se inventa en el front.
 - Errores tipados: usar los `error_code` de `docs/elevenlabs-tools.md`.
 
 ## Comandos

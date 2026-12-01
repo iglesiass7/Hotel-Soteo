@@ -17,7 +17,7 @@ from ..core.responses import ServiceError
 from ..core.security import (
     document_lookup_hash, hash_secret, numeric_code, pickup_code, public_reference, verify_secret,
 )
-from ..core.timeutil import now_utc
+from ..core.timeutil import now_utc, to_local
 from ..models import FoundItem, LostItemCase, Room, StaffUser
 from . import mailer
 from .booking import find_bookings_for_claim
@@ -273,18 +273,26 @@ def register_found_item(db: Session, user: StaffUser, *, category: str, brand: s
     return {"found_item_id": item.id, "match_outcome": outcome}
 
 
-def manual_verify_and_issue(db: Session, user: StaffUser, case_id: int, found_item_id: int, identity_checked: bool) -> dict:
+def manual_verify_and_issue(db: Session, user: StaffUser, case_id: int, found_item_id: int, identity_checked: bool,
+                            note: str | None = None) -> dict:
     case = db.get(LostItemCase, case_id)
     item = db.get(FoundItem, found_item_id)
     if not case or not item or item.status != "unclaimed":
         raise ServiceError("not_found", "Caso u objeto inválido o ya vinculado.", http_status=404)
     if not identity_checked:
         raise ServiceError("identity_required", "Recepción debe confirmar la verificación de identidad.", http_status=422)
+    if not case.email and not (case.booking and case.booking.email):
+        raise ServiceError("no_contact_email", "El reclamo no tiene un correo para enviar el código de retiro. Pedile al "
+                           "reclamante que deje su correo hablando con el asistente y volvé a revisar.", http_status=422)
     if not case.identity_verified_at:
         case.identity_verified_at = now_utc()
     if not case.email and case.booking:
         case.email = case.booking.email
     case.contact_email_verified_at = case.contact_email_verified_at or now_utc()
+    stamp = to_local(now_utc()).strftime("%d/%m %H:%M")
+    case.description = (case.description or "").rstrip() + (
+        f"\n[Revisión manual · {user.name} · {stamp}] Vinculado al hallazgo HE-{item.id:03d}."
+        + (f" Comprobación: {note.strip()}" if note and note.strip() else ""))
     _issue_pickup(db, case, item)  # el código va solo al correo del huésped; recepción no lo ve
     db.commit()
     return {"case_reference": case.reference, "status": case.status, "pickup_code_sent_by_email": True}

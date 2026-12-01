@@ -11,7 +11,7 @@ from .core.db import Base, SessionLocal, engine
 from .core.security import document_lookup_hash, hash_password, hash_secret
 from .core.timeutil import hotel_today, local_to_utc_naive, now_utc
 from .models import (
-    Booking, FoundItem, Floor, HotelContent, LostItemCase, MenuItem, Room, RoomType, StaffUser,
+    Booking, FoundItem, Floor, HotelContent, Lead, LostItemCase, MenuItem, Room, RoomRequest, RoomType, StaffUser,
 )
 
 DEMO_PASSWORD = "demo1234"
@@ -179,6 +179,38 @@ def seed():
                         lost_place="habitación 301", email=martin.email, priority="normal", status="searching",
                         identity_verified_at=now_utc() - timedelta(days=4),
                         contact_email_verified_at=now_utc() - timedelta(days=4)))
+    # Dos anteojos parecidos sin reclamo + un reclamo vago → revisión manual (pantalla S32).
+    for feature, custody in (("patillas finas doradas", "Armario A · casillero 04"),
+                             ("estuche rígido negro", "Armario A · casillero 05")):
+        db.add(FoundItem(category="anteojos", color="negro", distinctive_feature=feature, place="lobby",
+                         found_at=local_to_utc_naive(datetime.combine(today - timedelta(days=1), time(18, 30))),
+                         custody_location=custody, registered_by=staff["recepcion"].id))
+    db.add(LostItemCase(reference="LO-EVA", claimant_name="Eva Gómez", claimant_document_hash=document_lookup_hash("33555666"),
+                        category="anteojos", color="negro", lost_place="lobby", description="Anteojos negros, no recuerda más.",
+                        email="eva.demo@example.com",
+                        priority="normal", status="manual_review"))
+    # Caso ya cerrado: objeto entregado.
+    llave = FoundItem(category="llave", color="plateado", distinctive_feature="llavero de un mate", place="restaurante",
+                      found_at=local_to_utc_naive(datetime.combine(today - timedelta(days=8), time(21, 0))),
+                      custody_location="Caja fuerte de recepción, estante A", registered_by=staff["recepcion"].id,
+                      status="delivered")
+    db.add(llave)
+    db.flush()
+    db.add(LostItemCase(reference="LO-ENTREG", booking_id=martin.id, found_item_id=llave.id, claimant_name="Martín Gómez",
+                        claimant_document_hash=document_lookup_hash("27999888"), category="llave", color="plateado",
+                        distinctive_feature="llavero de un mate", lost_place="restaurante", email=martin.email,
+                        priority="normal", status="delivered", identity_verified_at=now_utc() - timedelta(days=7),
+                        contact_email_verified_at=now_utc() - timedelta(days=7), delivered_at=now_utc() - timedelta(days=6),
+                        delivered_by=staff["recepcion"].id, delivered_to="Martín Gómez"))
+    # Oportunidades comerciales (pantalla S12).
+    aloj = db.scalar(select(Booking).where(Booking.reference == "SOT-ALOJ205"))
+    db.add_all([
+        Lead(need="Interés en pasar a la Suite Jacuzzi", reason="Aniversario", consent=True, contact="Habitación 205",
+             booking_id=aloj.id if aloj else None, source="room_service", status="pending_followup"),
+        Lead(need="Consulta de alojamiento · 3 noches en enero", budget="ARS 300.000", consent=True,
+             contact="consulta.demo@example.com", source="public", status="pending_followup"),
+        Lead(need="Consulta de precios para un grupo de 6", consent=False, source="public", status="new"),
+    ])
     db.commit()
 
     # 10 huéspedes ficticios en 3 vuelos para la demo de combis (día +5).
@@ -206,6 +238,79 @@ Base de demo creada ({today}).
 """)
 
 
+def seed_tasks():
+    """Tareas de ejemplo para los tableros del personal (solo demo por CLI; los tests no las usan)."""
+    from .models import RoomRequestFollowUp
+
+    db = SessionLocal()
+    if db.scalar(select(RoomRequest).limit(1)) is not None:
+        db.close()
+        return
+    rooms = {r.number: r for r in db.scalars(select(Room)).all()}
+    staff = {u.username: u for u in db.scalars(select(StaffUser)).all()}
+    aloj = db.scalar(select(Booking).where(Booking.reference == "SOT-ALOJ205"))
+    menu = {m.name: m for m in db.scalars(select(MenuItem)).all()}
+    t0 = now_utc()
+
+    def at(minutes_ago: int):
+        return t0 - timedelta(minutes=minutes_ago)
+
+    def item(name: str, qty: int) -> dict:
+        m = menu[name]
+        return {"menu_item_id": m.id, "name": m.name, "quantity": qty, "unit_price_cents": m.price_cents}
+
+    def req(ref, room, type_, team, desc, *, mins, status="pending", who=None, items=None, priority="normal",
+            reason=None, eta=None, change=None, parent=None):
+        r = rooms[room]
+        hist = [{"at": at(mins).isoformat(), "event": "created", "actor": "agent:room"}]
+        if who:
+            hist.append({"at": at(mins - 3).isoformat(), "event": "claimed", "actor": f"staff:{staff[who].id}",
+                         "name": staff[who].name})
+        if change:
+            hist.append({"at": at(max(mins - 7, 1)).isoformat(), "event": "amend_requested", "actor": "agent:room"})
+        total = sum(i.get("unit_price_cents", 0) * i["quantity"] for i in items or [])
+        rr = RoomRequest(reference=ref, room_id=r.id, floor_id=r.floor_id, booking_id=aloj.id if room == "205" and aloj else None,
+                         type=type_, team=team, description=desc, items_json=items or [], total_cents=total,
+                         payment_method="to_be_defined" if type_ == "food" else None, priority=priority,
+                         priority_reason=reason, status=status, assigned_to=staff[who].id if who else None,
+                         eta_minutes=eta, version=2 if change else 1, pending_change_json=change,
+                         change_status="pending" if change else None, history_json=hist, created_at=at(mins),
+                         updated_at=at(mins), parent_request_id=parent)
+        db.add(rr)
+        db.flush()
+        return rr
+
+    # Limpieza (Laura cubre pisos 1 y 2).
+    req("RS-302", "205", "towels", "housekeeping", "2 toallas adicionales", mins=12, items=[{"name": "toalla", "quantity": 2}],
+        reason="pedido de amenities")
+    req("RS-298", "103", "towels", "housekeeping", "Toallas para la habitación", mins=20, status="in_progress", who="limpieza1",
+        items=[{"name": "toalla", "quantity": 1}], change={"items": [{"name": "toalla", "quantity": 2}],
+                                                           "reason": "El huésped confirmó 2 en total"})
+    bata = req("RS-294", "201", "towels", "housekeeping", "1 bata para spa", mins=45, items=[{"name": "bata", "quantity": 1}])
+    for i, why in enumerate(("Todavía no llegó la bata", "Vuelvo a consultar por la bata")):
+        db.add(RoomRequestFollowUp(room_request_id=bata.id, reason=why, observed_status="pending",
+                                   idempotency_key=f"seed-fu-{i}", created_at=at(30 - i * 10)))
+    # Cocina y room service.
+    req("RS-310", "205", "food", "kitchen", "1 bife + 1 sushi", mins=6,
+        items=[item("Bife de chorizo con papas", 1), item("Combinado de sushi 15 piezas", 1)])
+    req("RS-307", "303", "food", "kitchen", "2 platos de pescado", mins=18, status="in_progress", who="cocina", eta=15,
+        items=[item("Trucha a la manteca", 2)])
+    carne = req("RS-301", "102", "food", "kitchen", "1 lomo al malbec", mins=40, status="ready", who="cocina",
+                items=[item("Lomo al malbec", 1)])
+    carne.history_json = carne.history_json + [{"at": at(25).isoformat(), "event": "ready", "actor": f"staff:{staff['cocina'].id}",
+                                                "name": staff["cocina"].name}]
+    req("RS-301-E", "102", "food_delivery", "room_service", "Entregar pedido RS-301", mins=25, items=carne.items_json,
+        parent=carne.id)
+    # Mantenimiento.
+    req("MT-021", "205", "maintenance", "maintenance", "Fuga de agua con riesgo inmediato", mins=4, priority="urgent",
+        reason="riesgo inmediato por fuga de agua")
+    req("MT-018", "301", "maintenance", "maintenance", "Revisar aire acondicionado", mins=55, status="in_progress",
+        who="mantenimiento", priority="medium", reason="afecta la estadía")
+    req("MT-017", "102", "maintenance", "maintenance", "Revisar lámpara de lectura", mins=80)
+    db.commit()
+    db.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--reset", action="store_true", help="Borra y recrea la base")
@@ -215,3 +320,4 @@ if __name__ == "__main__":
     else:
         Base.metadata.create_all(engine)
     seed()
+    seed_tasks()

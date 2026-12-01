@@ -45,6 +45,12 @@ def me(user: StaffUser = Depends(current_user)):
     return {**me_view(user), "modes": {"email": settings.email_mode, "flights": settings.flights_mode}}
 
 
+@router.get("/floors")
+def floors(user: StaffUser = Depends(current_user), db: Session = Depends(get_db)):
+    """Pisos del hotel para el selector de cobertura (solo lectura)."""
+    return [{"id": f.id, "number": f.number, "label": f.label} for f in db.scalars(select(Floor).order_by(Floor.number)).all()]
+
+
 @router.put("/me/floor-coverage")
 def floor_coverage(body: S.FloorCoverageIn, user: StaffUser = Depends(current_user), db: Session = Depends(get_db)):
     if user.role not in N.FLOOR_ROLES:
@@ -134,29 +140,41 @@ def mark_read(notif_id: int, user: StaffUser = Depends(current_user), db: Sessio
     return {"ok": True}
 
 
+def _stream_start(request: Request) -> tuple[int, int]:
+    with SessionLocal() as db:
+        user_id = current_user(request, db).id
+        last = db.scalar(select(Notification.id).where(Notification.recipient_user_id == user_id)
+                         .order_by(Notification.id.desc()).limit(1)) or 0
+    return user_id, last
+
+
+def _stream_poll(user_id: int, last: int) -> tuple[bool, list[dict]]:
+    with SessionLocal() as db:
+        u = db.get(StaffUser, user_id)
+        if not u or not u.notifications_enabled:
+            return False, []
+        return True, [{"id": n.id, "type": n.type, "resource": n.resource, "priority": n.priority}
+                      for n in db.scalars(select(Notification).where(Notification.recipient_user_id == user_id,
+                                                                     Notification.id > last).order_by(Notification.id)).all()]
+
+
 @router.get("/notifications/stream", response_class=EventSourceResponse)
 async def stream(request: Request):
     """SSE: entrega avisos nuevos. Re-chequea la preferencia antes de cada evento.
 
-    Ojo: no usa Depends(get_db) porque esa sesión quedaría abierta todo el stream y,
-    con BEGIN IMMEDIATE, bloquearía las escrituras de SQLite. Cada vuelta abre y cierra su sesión.
+    Dos reglas para no trabar SQLite:
+    1. No usa Depends(get_db): cada vuelta abre y CIERRA su sesión antes de enviar.
+    2. Las consultas corren en un hilo (asyncio.to_thread). Si corrieran en el bucle de eventos y tuvieran que
+       esperar un bloqueo, congelarían el servidor entero, incluida la request que tiene que liberarlo.
     """
-    with SessionLocal() as db:
-        user_id = current_user(request, db).id
-    with SessionLocal() as db:
-        last = db.scalar(select(Notification.id).where(Notification.recipient_user_id == user_id)
-                         .order_by(Notification.id.desc()).limit(1)) or 0
+    user_id, last = await asyncio.to_thread(_stream_start, request)
     while True:
         if await request.is_disconnected():
             break
-        with SessionLocal() as db:
-            u = db.get(StaffUser, user_id)
-            if not u or not u.notifications_enabled:
-                break  # al apagar avisos, el backend deja de entregar eventos
-            new = db.scalars(select(Notification).where(Notification.recipient_user_id == user_id, Notification.id > last)
-                             .order_by(Notification.id)).all()
-            for n in new:
-                last = n.id
-                yield ServerSentEvent(data={"id": n.id, "type": n.type, "resource": n.resource, "priority": n.priority},
-                                      event="notification", id=str(n.id))
+        enabled, new = await asyncio.to_thread(_stream_poll, user_id, last)
+        if not enabled:
+            break  # al apagar avisos, el backend deja de entregar eventos
+        for n in new:
+            last = n["id"]
+            yield ServerSentEvent(data=n, event="notification", id=str(n["id"]))
         await asyncio.sleep(2)

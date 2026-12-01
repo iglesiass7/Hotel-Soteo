@@ -51,7 +51,10 @@ def patch_menu(item_id: int, body: S.MenuItemPatch, user: StaffUser = Depends(re
 @router.get("/v1/staff/menu")
 def list_menu(user: StaffUser = Depends(require_roles("kitchen", "reception", "room_service")), db: Session = Depends(get_db)):
     return [{"id": m.id, "name": m.name, "category": m.category, "price_cents": m.price_cents, "stock_qty": m.stock_qty,
-             "available": m.available} for m in db.scalars(select(MenuItem).order_by(MenuItem.category)).all()]
+             "available": m.available, "description": m.description, "ingredients": m.ingredients,
+             "allergens": m.allergens_json, "allergens_verified": m.allergens_verified,
+             "sale_from": m.sale_from, "sale_until": m.sale_until}
+            for m in db.scalars(select(MenuItem).order_by(MenuItem.category, MenuItem.name)).all()]
 
 
 # ---------------------------------------------------------------- traslado: oferta y combis

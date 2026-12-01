@@ -1,0 +1,53 @@
+/* Tokens del sistema Soteo (Figma · 01 Componentes y estilos). */
+:root {
+  /* Color */
+  --color-bordo: #731f35;
+  --color-bordo-hover: #561629;
+  --color-gold: #d8b56b;
+  --color-black: #171315;
+  --color-ivory: #f7f4ef;
+  --color-white: #ffffff;
+  --color-ink: #241c20;
+  --color-muted: #695e62;
+  --color-border: #8f8187;
+  --color-tint: #f4e7eb;
+  --color-danger: #9b2035;
+
+  /* Espaciado */
+  --s4: 4px;
+  --s8: 8px;
+  --s12: 12px;
+  --s16: 16px;
+  --s24: 24px;
+  --s32: 32px;
+  --s48: 48px;
+
+  /* Radios */
+  --r8: 8px;
+  --r12: 12px;
+
+  /* Tipografía */
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --lh: 1.45;
+
+  /* Controles */
+  --control-h: 48px;
+
+  /* Layout */
+  --sidebar-w: 240px;
+  --page-pad-x: 40px;
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --sidebar-w: 200px;
+    --page-pad-x: 28px;
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --page-pad-x: 16px;
+  }
+}

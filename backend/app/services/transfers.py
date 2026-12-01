@@ -423,6 +423,10 @@ def run_view(db: Session, run: TransferRun) -> dict:
     return {
         "id": run.id, "direction": run.direction, "service_date": run.service_date.isoformat(), "airport": run.airport,
         "terminal": run.terminal, "departure_text": fmt_local(run.departure_at), "arrival_text": fmt_local(run.arrival_at),
+        # Para los campos de fecha y hora del panel (hora de Mendoza, sin zona).
+        "departure_local": to_local(run.departure_at).strftime("%Y-%m-%dT%H:%M") if run.departure_at else None,
+        "arrival_local": to_local(run.arrival_at).strftime("%Y-%m-%dT%H:%M") if run.arrival_at else None,
+        "driver_user_id": run.driver_user_id,
         "capacity": run.capacity, "occupied": sum(r.passengers for r in reqs), "vehicle": run.vehicle, "driver": run.driver,
         "status": run.status, "schedule_version": run.schedule_version, "needs_review": run.needs_review,
         "review_reason": run.review_reason, "requests": [request_view(r) for r in reqs],

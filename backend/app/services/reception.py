@@ -23,6 +23,9 @@ def booking_view(b: Booking, full: bool = False) -> dict:
     }
     if full:
         v.update({"email": b.email, "document_hint": f"***{b.document_last3}", "extras": b.extras_json,
+                  "floor": b.room.floor.number if b.room.floor else None, "adults": b.adults, "children": b.children,
+                  "created_at": b.created_at.isoformat() if getattr(b, "created_at", None) else None,
+                  "demo_paid_at": b.demo_paid_at.isoformat() if b.demo_paid_at else None,
                   "checked_in_at": b.checked_in_at.isoformat() if b.checked_in_at else None,
                   "checked_out_at": b.checked_out_at.isoformat() if b.checked_out_at else None})
     return v
@@ -106,6 +109,45 @@ def found_items_view(db: Session) -> list[dict]:
              "distinctive_feature": i.distinctive_feature, "room": i.room.number if i.room else None,
              "place": i.place, "found_at": i.found_at.isoformat(), "custody": i.custody_location, "status": i.status}
             for i in db.scalars(select(FoundItem).order_by(FoundItem.found_at.desc())).all()]
+
+
+def _found_item_dict(i: FoundItem) -> dict:
+    return {"id": i.id, "category": i.category, "brand": i.brand, "color": i.color,
+            "distinctive_feature": i.distinctive_feature, "room": i.room.number if i.room else None,
+            "place": i.place, "found_at": i.found_at.isoformat(), "custody": i.custody_location, "status": i.status}
+
+
+def lost_case_detail(db: Session, case_id: int) -> dict:
+    """Detalle de un reclamo para recepción: datos, objeto vinculado y candidatos (mismo puntaje que el emparejamiento)."""
+    from .lost_items import _score
+
+    c = db.get(LostItemCase, case_id)
+    if not c:
+        raise ServiceError("not_found", "Reclamo inexistente.", http_status=404)
+    candidates = []
+    if c.status in ("searching", "manual_review"):
+        for i in db.scalars(select(FoundItem).where(FoundItem.status == "unclaimed").order_by(FoundItem.found_at.desc())):
+            sc = _score(c, i)
+            if sc["candidate"] or _norm_cat(i.category) == _norm_cat(c.category):
+                candidates.append({**_found_item_dict(i), "strong": sc["strong"], "candidate": sc["candidate"]})
+    b = c.booking
+    return {
+        "id": c.id, "reference": c.reference, "claimant": c.claimant_name, "category": c.category,
+        "description": {"brand": c.brand, "color": c.color, "distinctive": c.distinctive_feature, "place": c.lost_place},
+        "free_text": c.description or None, "priority": c.priority, "status": c.status,
+        "stay": {"reference": b.reference, "room": b.room.number, "check_in": b.check_in.isoformat(),
+                 "check_out": b.check_out.isoformat(), "booking_id": b.id} if b else None,
+        "identity_verified": bool(c.identity_verified_at), "email_verified": bool(c.contact_email_verified_at),
+        "has_email": bool(c.email or (b and b.email)),
+        "found_item": _found_item_dict(c.found_item) if c.found_item else None,
+        "pickup_expires_at": c.pickup_code_expires_at.isoformat() if c.pickup_code_expires_at else None,
+        "delivered_at": c.delivered_at.isoformat() if c.delivered_at else None, "delivered_to": c.delivered_to,
+        "created_at": c.created_at.isoformat(), "candidates": candidates,
+    }
+
+
+def _norm_cat(s: str | None) -> str:
+    return (s or "").strip().lower()
 
 
 def lost_cases_view(db: Session) -> list[dict]:

@@ -77,3 +77,43 @@ def test_hallazgo_posterior_envia_correo(login):
     assert r["match_outcome"] == "auto_matched_email_sent"
     assert CONSOLE_OUTBOX[-1]["to"] == "martin.demo@example.com"
     assert any(x["reference"] == "LO-MARTIN" for x in rec.get("/v1/reception/today").json()["pending_pickups"])
+
+
+def test_detalle_de_reclamo_con_candidatos_y_entrega_manual(agent, login):
+    ref = _case(agent, key="d1", brand=None, distinctive_feature=None)["data"]["case_reference"]
+    _verify(agent, ref)
+    agent.post(f"/v1/agent/lost-items/{ref}/match")  # queda en revisión manual
+    rec = login("recepcion")
+    case_id = next(x["id"] for x in rec.get("/v1/reception/lost-items").json() if x["reference"] == ref)
+    d = rec.get(f"/v1/reception/lost-items/{case_id}").json()
+    assert d["status"] == "manual_review" and d["candidates"]
+    assert all(c["category"] == "celular" for c in d["candidates"])
+    item_id = d["candidates"][0]["id"]
+    sin_identidad = rec.post(f"/v1/reception/lost-items/{case_id}/verify-and-issue-code",
+                             json={"found_item_id": item_id, "identity_checked": False})
+    assert sin_identidad.status_code == 422
+    ok = rec.post(f"/v1/reception/lost-items/{case_id}/verify-and-issue-code",
+                  json={"found_item_id": item_id, "identity_checked": True})
+    assert ok.status_code == 200 and ok.json()["status"] == "awaiting_pickup"
+    d2 = rec.get(f"/v1/reception/lost-items/{case_id}").json()
+    assert d2["found_item"]["id"] == item_id and d2["candidates"] == []
+    assert rec.get("/v1/reception/lost-items/99999").status_code == 404
+
+
+def test_revision_manual_sin_correo_da_error_claro(login):
+    from sqlalchemy import select
+
+    from app.core.db import SessionLocal
+    from app.models import LostItemCase
+
+    with SessionLocal() as db:  # reclamante sin estadía y sin correo
+        db.scalar(select(LostItemCase).where(LostItemCase.reference == "LO-EVA")).email = None
+        db.commit()
+    rec = login("recepcion")
+    eva = next(x for x in rec.get("/v1/reception/lost-items").json() if x["reference"] == "LO-EVA")
+    d = rec.get(f"/v1/reception/lost-items/{eva['id']}").json()
+    assert d["has_email"] is False and len(d["candidates"]) == 2
+    r = rec.post(f"/v1/reception/lost-items/{eva['id']}/verify-and-issue-code",
+                 json={"found_item_id": d["candidates"][0]["id"], "identity_checked": True})
+    assert r.status_code == 422 and r.json()["detail"]["error_code"] == "no_contact_email"
+    assert rec.get(f"/v1/reception/lost-items/{eva['id']}").json()["status"] == "manual_review"

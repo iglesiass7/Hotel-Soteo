@@ -61,9 +61,15 @@ def lost_cases(user: StaffUser = Depends(reception_user), db: Session = Depends(
     return rec.lost_cases_view(db)
 
 
+@router.get("/lost-items/{case_id}")
+def lost_case(case_id: int, user: StaffUser = Depends(reception_user), db: Session = Depends(get_db)):
+    return panel_call(rec.lost_case_detail, db, case_id)
+
+
 @router.post("/lost-items/{case_id}/verify-and-issue-code")
 def verify_and_issue(case_id: int, body: S.ManualIssueIn, user: StaffUser = Depends(reception_user), db: Session = Depends(get_db)):
-    return panel_call(lost_items.manual_verify_and_issue, db, user, case_id, body.found_item_id, body.identity_checked)
+    return panel_call(lost_items.manual_verify_and_issue, db, user, case_id, body.found_item_id, body.identity_checked,
+                      body.note)
 
 
 @router.get("/pickups")
