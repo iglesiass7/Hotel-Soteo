@@ -22,8 +22,13 @@ recibir una cotización real y dejar una pre-reserva que confirma con un pago **
 
 ## Requisitos
 - Noches en intervalo `[entrada, salida)`.
-- Comparar Estándar (wifi, baño privado, sin TV), Confort (+TV, mejor colchón) y
-  Suite Jacuzzi (+jacuzzi). Nunca inventar comodidades ni promociones.
+- Todas las categorías tienen wifi y baño privado. Estándar = simple; Confort = más comodidades
+  (TV, mejor colchón); Suite Jacuzzi = la mejor, con jacuzzi. Describir lo que cada una suma, no lo
+  que le falta. Nunca inventar comodidades ni promociones.
+- **La tarifa es solo alojamiento.** Desayuno, almuerzo, cena y spa son extras con cargo por
+  persona y por noche; el total final con extras lo calcula el backend (`price_booking`) antes de
+  pedir confirmación. *(Decisión del equipo que reemplaza la spec v1.15, donde desayuno y spa
+  estaban incluidos.)*
 - Horarios y cierres por fecha se consultan siempre; no se ofrece un servicio cerrado ese día.
 - «Reserva confirmada» solo tras consultar el estado con el contexto de esa conversación.
 - Lugares externos (parque, cerro, museo, La Marchigiana Centro) se presentan como externos,

@@ -11,18 +11,28 @@ los lugares externos son **reales**.
 ## Categorías (tarifa base por noche)
 | Categoría | Incluye | ARS |
 |---|---|---|
-| Estándar | wifi, baño privado, sin TV | 80.000 |
+| Estándar | wifi, baño privado · opción simple, comodidades básicas | 80.000 |
 | Confort | + TV, colchón de mayor confort | 120.000 |
-| Suite Jacuzzi | + jacuzzi privado | 180.000 |
+| Suite Jacuzzi | + jacuzzi privado (la mejor) | 180.000 |
 
-Desayuno incluido en todas.
+Todas tienen wifi y baño privado. **La tarifa es solo alojamiento.**
+
+## Extras con cargo (decisión del equipo: cambia la spec v1.15)
+Precios ficticios de demo, **por persona y por noche**, editables en `hotel_content` (slug `extras`):
+
+| Extra | ARS |
+|---|---|
+| Desayuno | 15.000 |
+| Almuerzo | 25.000 |
+| Cena | 30.000 |
+| Acceso al spa y sauna | 20.000 |
 
 ## Servicios (horario habitual; administración puede cerrar por fecha)
 | Servicio | Horario |
 |---|---|
 | Desayuno | 07:00–10:30 |
 | Restaurante | 12:00–23:00 (pedidos a la habitación hasta 22:30) |
-| Spa | 10:00–21:00 (incluido para huéspedes) |
+| Spa | 10:00–21:00 (con cargo) |
 | Sauna (dentro del spa) | hasta 20:00 |
 | Batas y toallas | sin cargo, según disponibilidad del personal |
 

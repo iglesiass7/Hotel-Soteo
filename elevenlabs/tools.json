@@ -311,6 +311,26 @@
                 "passengers"
               ]
             }
+          },
+          "extras": {
+            "type": "array",
+            "description": "Extras con cargo confirmados: desayuno, almuerzo, cena, spa",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "desayuno | almuerzo | cena | spa"
+                },
+                "persons": {
+                  "type": "integer",
+                  "description": "Cuántas personas lo toman; si no se indica, todos los huéspedes"
+                }
+              },
+              "required": [
+                "code"
+              ]
+            }
           }
         },
         "required": [
@@ -729,7 +749,7 @@
         "properties": {
           "topic": {
             "type": "string",
-            "description": "categorias | servicios | politicas | todo"
+            "description": "categorias | servicios | extras | politicas | todo"
           }
         },
         "required": []
@@ -930,6 +950,96 @@
           "type": "string",
           "description": "ref"
         }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "price_booking",
+    "description": "Calcula el desglose y el TOTAL FINAL (habitación + extras + traslados) antes de reservar. No guarda nada.",
+    "assign_to": [
+      "publico.ventas"
+    ],
+    "api_schema": {
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/booking-price",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "description": "quote_id de la opción elegida en search_availability"
+          },
+          "extras": {
+            "type": "array",
+            "description": "Extras con cargo que pidió el huésped (opcional)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "desayuno | almuerzo | cena | spa"
+                },
+                "persons": {
+                  "type": "integer",
+                  "description": "Cuántas personas lo toman; si no se indica, todos los huéspedes"
+                }
+              },
+              "required": [
+                "code"
+              ]
+            }
+          },
+          "transfers": {
+            "type": "array",
+            "description": "Trayectos de traslado aceptados (opcional)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "description": "airport_to_hotel u hotel_to_airport"
+                },
+                "airport": {
+                  "type": "string",
+                  "description": "Código IATA; el hotel atiende MDZ"
+                },
+                "flight_number": {
+                  "type": "string",
+                  "description": "Número de vuelo, p. ej. AR1402"
+                },
+                "flight_date": {
+                  "type": "string",
+                  "description": "Fecha del vuelo YYYY-MM-DD"
+                },
+                "passengers": {
+                  "type": "integer",
+                  "description": "Pasajeros de ese vuelo"
+                },
+                "price_cents": {
+                  "type": "integer",
+                  "description": "Precio devuelto por check_transfer_offer (centavos)"
+                },
+                "offer_version": {
+                  "type": "integer",
+                  "description": "offer_version devuelto por check_transfer_offer"
+                }
+              },
+              "required": [
+                "direction",
+                "flight_number",
+                "flight_date",
+                "passengers"
+              ]
+            }
+          }
+        },
+        "required": [
+          "quote_id"
+        ]
       }
     }
   },

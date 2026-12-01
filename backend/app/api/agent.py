@@ -21,7 +21,7 @@ router = APIRouter(prefix="/v1/agent", tags=["agente (ElevenLabs)"], dependencie
 
 # ---------------------------------------------------------------- información (ambos agentes)
 @router.get("/hotel-info", summary="get_hotel_info")
-def get_hotel_info(topic: str = Query("todo", description="categorias | servicios | politicas | todo"), db: Session = Depends(get_db)):
+def get_hotel_info(topic: str = Query("todo", description="categorias | servicios | extras | politicas | todo"), db: Session = Depends(get_db)):
     def run():
         data = hotel_info.get_hotel_info(db, topic)
         return {**data, "_message": "Datos vigentes del hotel. Respondé solo con esto."}
@@ -83,11 +83,18 @@ def search_availability(body: S.AvailabilityIn, db: Session = Depends(get_db)):
     return agent_call(run)
 
 
+@router.post("/booking-price", summary="price_booking")
+def price_booking(body: S.BookingPriceIn, db: Session = Depends(get_db)):
+    return agent_call(booking.price_booking, db, quote_id=body.quote_id, extras=[e.model_dump() for e in body.extras],
+                      transfers=[t.model_dump() for t in body.transfers])
+
+
 @router.post("/booking-holds", summary="create_booking_hold")
 def create_booking_hold(body: S.BookingHoldIn, db: Session = Depends(get_db)):
     return agent_call(booking.create_hold, db, quote_id=body.quote_id, guest_name=body.guest_name, document=body.document,
                       email=str(body.email), confirmed=body.confirmed, idempotency_key=body.idempotency_key,
-                      conversation_id=body.conversation_id, transfers=[t.model_dump() for t in body.transfers])
+                      conversation_id=body.conversation_id, transfers=[t.model_dump() for t in body.transfers],
+                      extras=[e.model_dump() for e in body.extras])
 
 
 @router.post("/booking-holds/payment-email", summary="send_payment_email")

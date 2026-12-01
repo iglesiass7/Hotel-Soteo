@@ -41,11 +41,15 @@ def get_hotel_info(db: Session, topic: str) -> dict:
              "included": s.details_json.get("included"), "notes": s.details_json.get("notes")}
             for s in services if s.slug != "transfer"
         ]
+    if topic in ("extras", "precios", "servicios", "todo"):
+        from .extras import catalog_view
+        data["paid_extras"] = catalog_view(db)
+        data["note_extras"] = "Desayuno, almuerzo, cena y spa no están incluidos en la tarifa: se agregan con cargo."
     if topic in ("politicas", "políticas", "todo"):
         policies = db.scalars(select(HotelContent).where(HotelContent.kind == "policy")).all()
         data["policies"] = [{"title": p.title, **p.details_json} for p in policies]
     if not data:
-        raise ServiceError("invalid_topic", "Tema no reconocido. Usá: categorias, servicios, politicas o todo.")
+        raise ServiceError("invalid_topic", "Tema no reconocido. Usá: categorias, servicios, extras, politicas o todo.")
     return data
 
 

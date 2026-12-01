@@ -69,12 +69,13 @@ def seed():
     db.add_all(floors.values())
     rt = {
         "Estándar": RoomType(name="Estándar", capacity=2, nightly_rate_cents=8_000_000,
-                             description="Habitación cómoda y económica.", amenities_json=["wifi", "baño privado", "sin TV"]),
+                             description="Habitación simple, con las comodidades básicas.",
+                             amenities_json=["wifi", "baño privado"]),
         "Confort": RoomType(name="Confort", capacity=3, nightly_rate_cents=12_000_000,
-                            description="Suma televisión y colchón de mayor confort.",
+                            description="Más comodidades: televisión y colchón de mayor confort.",
                             amenities_json=["wifi", "baño privado", "TV", "colchón de mayor confort"]),
         "Suite Jacuzzi": RoomType(name="Suite Jacuzzi", capacity=4, nightly_rate_cents=18_000_000,
-                                  description="Todo lo de Confort más jacuzzi privado.",
+                                  description="La mejor categoría: todo lo de Confort más jacuzzi privado.",
                                   amenities_json=["wifi", "baño privado", "TV", "colchón de mayor confort", "jacuzzi privado"]),
     }
     db.add_all(rt.values())
@@ -87,11 +88,11 @@ def seed():
     db.add_all(rooms.values())
 
     services = [
-        ("breakfast", "Desayuno", {"hours": {"open": "07:00", "close": "10:30"}, "included": "Incluido en todas las categorías"}),
-        ("restaurant", "Restaurante del hotel", {"hours": {"open": "12:00", "close": "23:00"}, "notes": "Carnes, pescados y sushi. Sin pastas."}),
+        ("breakfast", "Desayuno", {"hours": {"open": "07:00", "close": "10:30"}, "included": "No incluido: se agrega a la reserva con cargo (ver extras)"}),
+        ("restaurant", "Restaurante del hotel", {"hours": {"open": "12:00", "close": "23:00"}, "included": "Almuerzo y cena con cargo (se pueden agregar a la reserva)", "notes": "Carnes, pescados y sushi. Sin pastas."}),
         ("room_service", "Comida a la habitación", {"hours": {"open": "12:00", "close": "22:30"}, "notes": "Pago a definir en esta demo."}),
-        ("spa", "Spa", {"hours": {"open": "10:00", "close": "21:00"}, "included": "Acceso incluido para huéspedes; sin tratamientos reservables en la demo"}),
-        ("sauna", "Sauna (dentro del spa)", {"hours": {"open": "10:00", "close": "20:00"}, "included": "Incluido para huéspedes"}),
+        ("spa", "Spa", {"hours": {"open": "10:00", "close": "21:00"}, "included": "No incluido: el acceso se agrega a la reserva con cargo (ver extras); sin tratamientos reservables en la demo"}),
+        ("sauna", "Sauna (dentro del spa)", {"hours": {"open": "10:00", "close": "20:00"}, "included": "Incluido en el acceso al spa (con cargo)"}),
     ]
     for slug, title, det in services:
         db.add(HotelContent(kind="service", slug=slug, title=title, details_json={**det, "date_overrides": {}}))
@@ -102,6 +103,13 @@ def seed():
         "windows": {"airport_to_hotel": [["00:00", "01:30"], ["06:00", "23:59"]], "hotel_to_airport": [["04:00", "21:00"]]},
         "date_overrides": {},
     }))
+    # Extras con cargo (precios ficticios de demo, por persona y por noche). Editables por administración.
+    db.add(HotelContent(kind="system", slug="extras", title="Extras de la estadía", details_json={"items": {
+        "breakfast": {"name": "Desayuno", "price_cents": 1_500_000, "unit": "por persona por noche", "notes": "07:00 a 10:30"},
+        "lunch": {"name": "Almuerzo en el restaurante", "price_cents": 2_500_000, "unit": "por persona por noche", "notes": "menú del día"},
+        "dinner": {"name": "Cena en el restaurante", "price_cents": 3_000_000, "unit": "por persona por noche", "notes": "menú del día"},
+        "spa": {"name": "Acceso al spa y sauna", "price_cents": 2_000_000, "unit": "por persona por noche", "notes": "spa 10:00 a 21:00, sauna hasta 20:00"},
+    }}))
     db.add(HotelContent(kind="policy", slug="policy-checkin", title="Horarios de ingreso y salida (demo)",
                         details_json={"text": "Check-in desde las 14:00 y check-out hasta las 10:00 (datos ficticios de la demo)."}))
     db.add(HotelContent(kind="policy", slug="policy-hold", title="Pre-reservas",

@@ -76,24 +76,64 @@ def search_availability(db: Session, check_in: date, check_out: date, adults: in
         options.append({
             "quote_id": q.id, "room_type": rt.name, "amenities": rt.amenities_json, "nights": nights,
             "total_cents": total, "total_text": fmt_ars(total, rt.currency), "currency": rt.currency,
-            "taxes": "incluidos (tarifa de demostración)", "rooms_left": left, "breakfast_included": True,
+            "taxes": "incluidos (tarifa de demostración)", "rooms_left": left, "breakfast_included": False,
         })
     db.commit()
     if not options:
         raise ServiceError("no_availability", "No hay habitaciones disponibles para esas fechas y cantidad de huéspedes.")
     expires = now_utc() + timedelta(minutes=settings.quote_minutes)
     resumen = "; ".join(f"{o['room_type']} {o['total_text']} total ({o['rooms_left']} disponibles)" for o in options)
+    from .extras import catalog_view
     return {
         "check_in": check_in.isoformat(), "check_out": check_out.isoformat(), "nights": nights,
         "guests": guests, "options": options, "quote_expires_at_utc": expires.isoformat(),
         "policy": "Pre-reserva válida 30 minutos hasta completar el pago de demostración.",
-        "_message": f"Opciones para {nights} noche(s): {resumen}. La cotización vale {settings.quote_minutes} minutos.",
+        "extras_catalog": catalog_view(db),
+        "_message": (f"Opciones para {nights} noche(s), solo alojamiento: {resumen}. La cotización vale {settings.quote_minutes} minutos. "
+                     "Desayuno, almuerzo, cena y spa NO están incluidos: se pueden agregar con cargo (extras_catalog). "
+                     "Para decir el total con extras usá price_booking."),
     }
+
+
+def _valid_quote(db: Session, quote_id: str) -> Quote:
+    quote = db.get(Quote, quote_id)
+    if not quote:
+        raise ServiceError("quote_expired", "No encuentro esa cotización. Hay que volver a cotizar.")
+    if quote.expires_at < now_utc():
+        raise ServiceError("quote_expired", "La cotización venció. Volvé a consultar disponibilidad para confirmar el precio actual.")
+    nights = (quote.check_out - quote.check_in).days
+    if quote.room_type.nightly_rate_cents * nights != quote.total_cents:
+        raise ServiceError("price_changed", "La tarifa cambió desde la cotización. Recotizá antes de seguir.")
+    return quote
+
+
+def price_booking(db: Session, *, quote_id: str, extras: list[dict] | None, transfers: list[dict] | None) -> dict:
+    """Desglose y total final ANTES de crear la pre-reserva. No escribe nada."""
+    from .extras import price_extras
+    from .transfers import revalidate_leg
+    quote = _valid_quote(db, quote_id)
+    nights = (quote.check_out - quote.check_in).days
+    extra_lines, extras_total = price_extras(db, extras, nights, quote.guest_count)
+    legs = [revalidate_leg(db, t) for t in transfers or []]
+    transfer_total = sum(l["price_cents"] for l in legs)
+    total = quote.total_cents + extras_total + transfer_total
+    partes = [f"{quote.room_type.name} {fmt_ars(quote.total_cents)}"] + \
+             [f"{l['name']} ({l['persons']} pers. x {nights} noche/s) {l['subtotal_text']}" for l in extra_lines] + \
+             [f"traslado {l['flight_number']} {fmt_ars(l['price_cents'])}" for l in legs]
+    result = {
+        "room_type": quote.room_type.name, "nights": nights, "room_total_text": fmt_ars(quote.total_cents),
+        "extras": extra_lines, "transfers": [{"flight": l["flight_number"], "price_text": fmt_ars(l["price_cents"])} for l in legs],
+        "total_cents": total, "total_text": fmt_ars(total),
+        "_message": "Desglose: " + "; ".join(partes) + f". Total final {fmt_ars(total)}. Leé este total y pedí confirmación.",
+    }
+    db.rollback()  # solo lectura: descarta cualquier cambio de la transacción
+    return result
 
 
 def create_hold(
     db: Session, *, quote_id: str, guest_name: str, document: str, email: str, confirmed: bool,
     idempotency_key: str, conversation_id: str | None, transfers: list[dict] | None = None,
+    extras: list[dict] | None = None,
 ) -> dict:
     if not confirmed:
         raise ServiceError("confirmation_required", "Antes de crear la pre-reserva resumí los datos y pedí confirmación explícita.")
@@ -101,15 +141,11 @@ def create_hold(
     if existing:
         return _hold_result(existing, conversation_id or existing.conversation_id or "")
     expire_holds(db)
-    quote = db.get(Quote, quote_id)
-    if not quote:
-        raise ServiceError("quote_expired", "No encuentro esa cotización. Hay que volver a cotizar.")
-    if quote.expires_at < now_utc():
-        raise ServiceError("quote_expired", "La cotización venció. Volvé a consultar disponibilidad para confirmar el precio actual.")
+    quote = _valid_quote(db, quote_id)
     rt = quote.room_type
     nights = (quote.check_out - quote.check_in).days
-    if rt.nightly_rate_cents * nights != quote.total_cents:
-        raise ServiceError("price_changed", "La tarifa cambió desde la cotización. Recotizá antes de seguir.")
+    from .extras import price_extras
+    extra_lines, extras_total = price_extras(db, extras, nights, quote.guest_count)
     rooms = free_rooms(db, rt.id, quote.check_in, quote.check_out)
     if not rooms:
         raise ServiceError("no_availability", "Se ocupó la última habitación de esa categoría. Ofrecé otra categoría o fechas.")
@@ -128,8 +164,9 @@ def create_hold(
         reference=public_reference("SOT"), quote_id=quote.id, room_id=rooms[0].id,
         guest_name=guest_name.strip(), document_lookup_hash=document_lookup_hash(doc), document_last3=doc[-3:],
         email=email.strip().lower(), check_in=quote.check_in, check_out=quote.check_out,
-        adults=quote.guest_count, children=0, extras_json={"transfers": legs} if legs else {},
-        total_cents=quote.total_cents + transfer_total, currency=rt.currency, status="pending_demo_payment",
+        adults=quote.guest_count, children=0,
+        extras_json={**({"transfers": legs} if legs else {}), **({"extras": extra_lines} if extra_lines else {})},
+        total_cents=quote.total_cents + transfer_total + extras_total, currency=rt.currency, status="pending_demo_payment",
         hold_expires_at=now_utc() + timedelta(minutes=settings.hold_minutes),
         conversation_id=conversation_id, idempotency_key=idempotency_key,
     )
@@ -147,6 +184,8 @@ def _hold_result(b: Booking, conversation_id: str) -> dict:
         "check_in": b.check_in.isoformat(), "check_out": b.check_out.isoformat(),
         "transfers": [{"direction": t["direction"], "flight": t["flight_number"], "price_text": fmt_ars(t["price_cents"])}
                       for t in (b.extras_json or {}).get("transfers", [])],
+        "extras": [{"name": e["name"], "persons": e["persons"], "subtotal_text": e["subtotal_text"]}
+                   for e in (b.extras_json or {}).get("extras", [])],
         "_message": (f"Pre-reserva {b.reference} creada por {fmt_ars(b.total_cents, b.currency)}. "
                      f"Vence en {settings.hold_minutes} minutos si no se completa el pago de demostración. "
                      "No leas en voz alta el booking_context_id."),
@@ -177,7 +216,8 @@ def send_payment_email(db: Session, booking_context_id: str, email: str | None) 
         f"Tu pre-reserva {b.reference}",
         f"<p>Hola {b.guest_name}, guardamos tu habitación {b.room.room_type.name} del "
         f"{b.check_in:%d/%m/%Y} al {b.check_out:%d/%m/%Y}.</p>"
-        f"<p>Total: <b>{fmt_ars(b.total_cents, b.currency)}</b></p>"
+        + "".join(f"<p>+ {e['name']} ({e['persons']} pers.): {e['subtotal_text']}</p>" for e in (b.extras_json or {}).get("extras", []))
+        + f"<p>Total: <b>{fmt_ars(b.total_cents, b.currency)}</b></p>"
         f"<p><a href='{link}' style='background:#7a5c2e;color:#fff;padding:10px 18px;border-radius:6px;"
         f"text-decoration:none'>Ir al pago de demostración</a></p>"
         f"<p><b>Es un pago simulado: no se cobrará dinero.</b> El enlace vence con la pre-reserva.</p>",

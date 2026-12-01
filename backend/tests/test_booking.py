@@ -133,8 +133,11 @@ def test_lead_sin_consentimiento_no_guarda_contacto(agent, login):
 
 def test_info_y_servicio_cerrado(agent, login):
     info = agent.get("/v1/agent/hotel-info", params={"topic": "categorias"}).json()
-    estandar = next(t for t in info["data"]["room_types"] if t["name"] == "Estándar")
-    assert "sin TV" in estandar["amenities"]
+    tipos = {t["name"]: t["amenities"] for t in info["data"]["room_types"]}
+    # Todas tienen wifi y baño privado; la TV solo desde Confort; el jacuzzi solo en la Suite.
+    assert all("wifi" in a and "baño privado" in a for a in tipos.values())
+    assert "TV" not in tipos["Estándar"] and "TV" in tipos["Confort"]
+    assert "jacuzzi privado" in tipos["Suite Jacuzzi"] and "jacuzzi privado" not in tipos["Confort"]
     today = hotel_today().isoformat()
     admin = login("admin")
     assert admin.put(f"/v1/admin/services/sauna/date-overrides/{today}", json={"closed": True, "reason": "mantenimiento"}).status_code == 200
@@ -147,3 +150,32 @@ def test_pastas_externas(agent):
     assert not any("pasta" in i["name"].lower() for i in menu["data"]["items"])
     places = agent.get("/v1/agent/nearby-places", params={"preference": "pasta"}).json()
     assert places["data"]["places"][0]["name"] == "La Marchigiana Centro"
+
+
+def test_extras_con_cargo_y_total_final(agent):
+    opt = _quote(agent)  # Confort, 3 noches, 2 adultos
+    cin, cout = _dates(20)
+    av = agent.post("/v1/agent/availability", json={"check_in": cin, "check_out": cout, "adults": 2}).json()
+    assert av["data"]["options"][0]["breakfast_included"] is False
+    assert {e["code"] for e in av["data"]["extras_catalog"]} == {"breakfast", "lunch", "dinner", "spa"}
+    # Desayuno para 2 y spa para 1: (15.000 x 2 + 20.000 x 1) x 3 noches = 150.000
+    price = agent.post("/v1/agent/booking-price", json={
+        "quote_id": opt["quote_id"], "extras": [{"code": "desayuno"}, {"code": "spa", "persons": 1}]}).json()
+    assert price["status"] == "ok"
+    assert price["data"]["total_cents"] == 12_000_000 * 3 + 15_000_000
+    hold = agent.post("/v1/agent/booking-holds", json={
+        "quote_id": opt["quote_id"], "guest_name": "Ana Prueba", "document": "1", "email": "ana@example.com",
+        "confirmed": True, "idempotency_key": "ex1", "extras": [{"code": "desayuno"}, {"code": "spa", "persons": 1}]}).json()
+    assert hold["data"]["total_cents"] == price["data"]["total_cents"]
+    assert len(hold["data"]["extras"]) == 2
+
+
+def test_extra_inexistente(agent):
+    opt = _quote(agent)
+    r = agent.post("/v1/agent/booking-price", json={"quote_id": opt["quote_id"], "extras": [{"code": "masajes"}]}).json()
+    assert r["error_code"] == "unknown_extra"
+
+
+def test_hotel_info_extras_no_incluidos(agent):
+    info = agent.get("/v1/agent/hotel-info", params={"topic": "extras"}).json()
+    assert len(info["data"]["paid_extras"]) == 4 and "no están incluidos" in info["data"]["note_extras"]

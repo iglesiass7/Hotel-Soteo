@@ -27,6 +27,17 @@ class TransferLegIn(BaseModel):
     offer_version: int | None = Field(None, description="offer_version devuelto por check_transfer_offer")
 
 
+class ExtraIn(BaseModel):
+    code: str = Field(description="desayuno | almuerzo | cena | spa")
+    persons: int | None = Field(None, description="Cuántas personas lo toman; si no se indica, todos los huéspedes")
+
+
+class BookingPriceIn(BaseModel):
+    quote_id: str = Field(description="quote_id de la opción elegida en search_availability")
+    extras: list[ExtraIn] = Field(default_factory=list, description="Extras con cargo que pidió el huésped (opcional)")
+    transfers: list[TransferLegIn] = Field(default_factory=list, description="Trayectos de traslado aceptados (opcional)")
+
+
 class BookingHoldIn(BaseModel):
     quote_id: str = Field(description="quote_id de la opción elegida en search_availability")
     guest_name: str = Field(description="Nombre y apellido del titular")
@@ -36,6 +47,7 @@ class BookingHoldIn(BaseModel):
     idempotency_key: str = Field(description="Clave única de esta acción, p. ej. conversation_id + '-hold'")
     conversation_id: str | None = None
     transfers: list[TransferLegIn] = Field(default_factory=list, description="Trayectos de traslado aceptados (opcional)")
+    extras: list[ExtraIn] = Field(default_factory=list, description="Extras con cargo confirmados: desayuno, almuerzo, cena, spa")
 
 
 class PaymentEmailIn(BaseModel):

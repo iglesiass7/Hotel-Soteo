@@ -24,6 +24,7 @@
     "get_service_availability": "tool_6001m8qsncb0fj4ryqg13vvcehvd",
     "list_room_requests_for_room": "tool_2401m8qsnd3qfh0s3wjjzvzszcmj",
     "match_found_item": "tool_4901m8qsndrwf4pb25tptvnsdqw9",
+    "price_booking": "tool_1901m8sa0qw6etz87r7ekb40kj27",
     "request_claimant_code": "tool_8901m8qsnexte9cvqfsmyz0nxg2c",
     "search_availability": "tool_8301m8qsnfhxfc49r2fbt4xmjw1v",
     "send_payment_email": "tool_9301m8qsngc4ekz95nnsfjwfd37f",
