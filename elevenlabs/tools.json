@@ -7,7 +7,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/{ref}/follow-ups",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/{ref}/follow-ups",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -63,7 +63,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/{ref}/amend",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/{ref}/amend",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -86,6 +86,7 @@
             "description": "Pedido FINAL con cantidades totales, ya aclarado con el huésped",
             "items": {
               "type": "object",
+              "description": "Ítem del pedido",
               "properties": {
                 "name": {
                   "type": "string",
@@ -133,7 +134,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/{ref}/cancel",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/{ref}/cancel",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -186,7 +187,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/transfers/check-offer",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/transfers/check-offer",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -227,12 +228,12 @@
   {
     "type": "webhook",
     "name": "create_booking_hold",
-    "description": "Crea la pre-reserva tras confirmación explícita. Devuelve referencia y booking_context_id (no leerlo).",
+    "description": "Crea la pre-reserva tras confirmación explícita del total de price_booking. Devuelve referencia y booking_context_id (no leerlo).",
     "assign_to": [
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/booking-holds",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/booking-holds",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -309,7 +310,8 @@
                 "flight_number",
                 "flight_date",
                 "passengers"
-              ]
+              ],
+              "description": "Trayecto de traslado"
             }
           },
           "extras": {
@@ -329,7 +331,8 @@
               },
               "required": [
                 "code"
-              ]
+              ],
+              "description": "Extra con cargo"
             }
           }
         },
@@ -352,7 +355,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/lost-items",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/lost-items",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -430,7 +433,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -451,6 +454,7 @@
             "description": "Para comida: [{name, quantity}]. Para toallas/batas: [{name, quantity}]",
             "items": {
               "type": "object",
+              "description": "Ítem del pedido",
               "properties": {
                 "name": {
                   "type": "string",
@@ -511,7 +515,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/leads",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/leads",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -559,7 +563,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/transfers",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/transfers",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -632,7 +636,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/guest-stays/search",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/guest-stays/search",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -672,7 +676,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/bookings/{reference}/status",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/bookings/{reference}/status",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -704,7 +708,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/flights",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/flights",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -734,13 +738,13 @@
   {
     "type": "webhook",
     "name": "get_hotel_info",
-    "description": "Datos vigentes del hotel: categorías y comodidades, servicios e inclusiones, políticas.",
+    "description": "Datos vigentes del hotel: categorías y comodidades, servicios y horarios, extras con cargo (desayuno, almuerzo, cena, spa) y políticas.",
     "assign_to": [
       "publico.ventas",
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/hotel-info",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/hotel-info",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -764,7 +768,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/lost-items/{ref}/status",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/lost-items/{ref}/status",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -774,6 +778,17 @@
           "type": "string",
           "description": "ref"
         }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "dynamic_variable": "system__conversation_id",
+            "description": "ID de la conversación (variable de sistema)"
+          }
+        },
+        "required": []
       }
     }
   },
@@ -785,7 +800,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/menu",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/menu",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -810,7 +825,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/nearby-places",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/nearby-places",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -838,7 +853,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/{ref}",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/{ref}",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -871,7 +886,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/services/availability",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/services/availability",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -905,7 +920,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/search",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/search",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -940,7 +955,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/lost-items/{ref}/match",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/lost-items/{ref}/match",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -950,18 +965,29 @@
           "type": "string",
           "description": "ref"
         }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "dynamic_variable": "system__conversation_id",
+            "description": "ID de la conversación (variable de sistema)"
+          }
+        },
+        "required": []
       }
     }
   },
   {
     "type": "webhook",
     "name": "price_booking",
-    "description": "Calcula el desglose y el TOTAL FINAL (habitación + extras + traslados) antes de reservar. No guarda nada.",
+    "description": "Calcula el desglose y el TOTAL FINAL (habitación + extras con cargo + traslados) antes de reservar. No guarda nada. Usala siempre antes de pedir la confirmación final.",
     "assign_to": [
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/booking-price",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/booking-price",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -990,7 +1016,8 @@
               },
               "required": [
                 "code"
-              ]
+              ],
+              "description": "Extra con cargo"
             }
           },
           "transfers": {
@@ -1033,7 +1060,8 @@
                 "flight_number",
                 "flight_date",
                 "passengers"
-              ]
+              ],
+              "description": "Trayecto de traslado"
             }
           }
         },
@@ -1051,7 +1079,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/lost-items/{ref}/claimant-code",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/lost-items/{ref}/claimant-code",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1061,6 +1089,17 @@
           "type": "string",
           "description": "ref"
         }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "dynamic_variable": "system__conversation_id",
+            "description": "ID de la conversación (variable de sistema)"
+          }
+        },
+        "required": []
       }
     }
   },
@@ -1072,7 +1111,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/availability",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/availability",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1118,7 +1157,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/booking-holds/payment-email",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/booking-holds/payment-email",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1149,7 +1188,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/rooms/validate-context",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/rooms/validate-context",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1186,7 +1225,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/claimant-verifications",
+      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/claimant-verifications",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"

@@ -40,12 +40,12 @@ ASSIGNMENT = {
 }
 
 DESCRIPTIONS = {
-    "get_hotel_info": "Datos vigentes del hotel: categorías y comodidades, servicios e inclusiones, políticas.",
+    "get_hotel_info": "Datos vigentes del hotel: categorías y comodidades, servicios y horarios, extras con cargo (desayuno, almuerzo, cena, spa) y políticas.",
     "get_service_availability": "Si un servicio (desayuno, restaurante, spa, sauna, room_service, traslado) está abierto en una fecha y su horario.",
     "get_nearby_places": "Lugares externos reales aprobados (parque, cerro, museo, restaurante). Sin convenio.",
     "search_availability": "Busca habitaciones libres y cotiza para fechas y huéspedes. Devuelve quote_id por opción.",
-    "price_booking": "Calcula el desglose y el TOTAL FINAL (habitación + extras + traslados) antes de reservar. No guarda nada.",
-    "create_booking_hold": "Crea la pre-reserva tras confirmación explícita. Devuelve referencia y booking_context_id (no leerlo).",
+    "price_booking": "Calcula el desglose y el TOTAL FINAL (habitación + extras con cargo + traslados) antes de reservar. No guarda nada. Usala siempre antes de pedir la confirmación final.",
+    "create_booking_hold": "Crea la pre-reserva tras confirmación explícita del total de price_booking. Devuelve referencia y booking_context_id (no leerlo).",
     "send_payment_email": "Envía el correo con el enlace de pago de DEMOSTRACIÓN. Solo decir 'te lo envié' si status=ok.",
     "get_booking_status": "Estado oficial de la reserva de esta conversación. Solo con booking_context_id.",
     "create_sales_lead": "Registra una oportunidad si no reserva (con o sin consentimiento) o un interés de mejora de categoría.",
@@ -87,7 +87,7 @@ COMMON_DESC = {
     "new_priority_reason": "Por qué cambia la prioridad", "description": "Descripción libre adicional",
     "type": "Tipo: food | towels | housekeeping | amenities | maintenance", "direction": "airport_to_hotel u hotel_to_airport",
 }
-ITEM_SCHEMA = {"type": "object", "properties": {
+ITEM_SCHEMA = {"type": "object", "description": "Ítem del pedido", "properties": {
     "name": {"type": "string", "description": "Nombre del plato tal como figura en get_menu, o del artículo (toalla, bata, almohada)"},
     "quantity": {"type": "integer", "description": "Cantidad TOTAL"}}, "required": ["name", "quantity"]}
 
@@ -103,11 +103,16 @@ def resolve(schema: dict, components: dict, key: str | None = None) -> dict:
     return out
 
 
+ARRAY_ITEM_DESC = {"extras": "Extra con cargo", "transfers": "Trayecto de traslado"}
+
+
 def resolve_named(s: dict, k: str) -> dict:
     if "description" not in s and k in COMMON_DESC:
         s = {**s, "description": COMMON_DESC[k]}
     if k in ("items", "new_items") and s.get("type") == "array":
         s = {**s, "items": ITEM_SCHEMA}
+    if k in ARRAY_ITEM_DESC and s.get("type") == "array" and "description" not in s.get("items", {}):
+        s = {**s, "items": {**s["items"], "description": ARRAY_ITEM_DESC[k]}}
     return s
 
 
@@ -158,6 +163,10 @@ def main(base_url: str):
                     b["properties"]["conversation_id"] = {"type": "string", "dynamic_variable": "system__conversation_id",
                                                           "description": "ID de la conversación (variable de sistema)"}
                 api["request_body_schema"] = b
+            elif method.upper() == "POST":  # ElevenLabs exige body en los POST
+                api["request_body_schema"] = {"type": "object", "properties": {
+                    "conversation_id": {"type": "string", "dynamic_variable": "system__conversation_id",
+                                        "description": "ID de la conversación (variable de sistema)"}}, "required": []}
             tools.append({"type": "webhook", "name": name, "description": DESCRIPTIONS[name], "assign_to": ASSIGNMENT[name],
                           "api_schema": api})
     out = Path(__file__).resolve().parents[2] / "elevenlabs" / "tools.json"
