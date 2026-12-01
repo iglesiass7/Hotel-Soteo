@@ -1,0 +1,46 @@
+{
+  "_nota": "Workspace: Data Partner Hackathon LATAM. Si cambia la URL del túnel, hay que actualizar la url de cada tool.",
+  "workspace": "Data Partner Hackathon LATAM",
+  "secret_id_X-Agent-Secret": "Cm4LtBgHuMkwSKOPQfr3",
+  "base_url": "https://ownership-nsw-parallel-regarding.trycloudflare.com",
+  "tools": {
+    "add_room_request_follow_up": "tool_2101m8qsmzwwf56tbes8kymetgqd",
+    "amend_room_request": "tool_3401m8qsn0pxerk8jj28tr649ekp",
+    "cancel_room_request": "tool_2201m8qsn1dsfbaam9wsfzz7wv99",
+    "check_transfer_offer": "tool_3901m8qsn220fe7styefp77y581j",
+    "create_booking_hold": "tool_8801m8qsn2scemjs1qhye0pdcsmx",
+    "create_lost_item_case": "tool_7101m8qsn44yf4ga3c0bzfyhwec1",
+    "create_room_request": "tool_8701m8qsn4s5fs4t5jqd9hy47t5e",
+    "create_sales_lead": "tool_1801m8qsn5vfex2tgaxdw108z6qm",
+    "create_transfer_request": "tool_6301m8qsn6fjfwh9367hmt18xd3h",
+    "find_guest_stay": "tool_0001m8qsn75hfw8tf25yz1432z7x",
+    "get_booking_status": "tool_8001m8qsn7spe888sgk08dgc0xz5",
+    "get_flight_status": "tool_6201m8qsn8dqe5e8k9n79h3n4nqy",
+    "get_hotel_info": "tool_6001m8qsn92yfnsb4knacab1hbww",
+    "get_lost_item_status": "tool_3001m8qsn9pgenyrj1r4t13w3qns",
+    "get_menu": "tool_6801m8qsnab9e0ea8wsbag1ex144",
+    "get_nearby_places": "tool_1701m8qsnb0kfdn8p6m8hchf70fq",
+    "get_room_request_status": "tool_2101m8qsnbmeefgvfgwt5e2rt2ey",
+    "get_service_availability": "tool_6001m8qsncb0fj4ryqg13vvcehvd",
+    "list_room_requests_for_room": "tool_2401m8qsnd3qfh0s3wjjzvzszcmj",
+    "match_found_item": "tool_4901m8qsndrwf4pb25tptvnsdqw9",
+    "request_claimant_code": "tool_8901m8qsnexte9cvqfsmyz0nxg2c",
+    "search_availability": "tool_8301m8qsnfhxfc49r2fbt4xmjw1v",
+    "send_payment_email": "tool_9301m8qsngc4ekz95nnsfjwfd37f",
+    "validate_room_context": "tool_0901m8qsnh0hfxxbevd84kbfdxhp",
+    "verify_claimant": "tool_9701m8qsnhzge3gsycv5jt7cqrm9"
+  },
+  "agents": {
+    "reservas_soteo": {
+      "name": "Reservas Soteo",
+      "agent_id": "agent_2001m8qspwhdex4sp4dp9kc7wn6e",
+      "voice": "Marina - Argentina - Porteña (RO0BdeZ6XxVXOfbdD4H0)",
+      "workflow": "elevenlabs/workflow_publico.json"
+    },
+    "room_service_soteo": {
+      "name": "Room Service Soteo",
+      "agent_id": "agent_9001m8qst80ffj9v6ndrd84qagcw",
+      "voice": "Tomas - Argentina & Uruguaya (QK4xDwo9ESPHA4JNUpX3)"
+    }
+  }
+}

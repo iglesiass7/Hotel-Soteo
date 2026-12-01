@@ -7,7 +7,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/{ref}/follow-ups",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/{ref}/follow-ups",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -63,7 +63,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/{ref}/amend",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/{ref}/amend",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -133,7 +133,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/{ref}/cancel",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/{ref}/cancel",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -186,7 +186,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/transfers/check-offer",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/transfers/check-offer",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -232,7 +232,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/booking-holds",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/booking-holds",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -332,7 +332,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/lost-items",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/lost-items",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -410,7 +410,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -491,7 +491,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/leads",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/leads",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -539,7 +539,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/transfers",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/transfers",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -612,7 +612,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/guest-stays/search",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/guest-stays/search",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -652,7 +652,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/bookings/{reference}/status",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/bookings/{reference}/status",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -684,7 +684,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/flights",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/flights",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -720,7 +720,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/hotel-info",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/hotel-info",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -744,7 +744,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/lost-items/{ref}/status",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/lost-items/{ref}/status",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -765,7 +765,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/menu",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/menu",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -790,7 +790,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/nearby-places",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/nearby-places",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -818,7 +818,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/{ref}",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/{ref}",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -851,7 +851,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/services/availability",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/services/availability",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -885,7 +885,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/room-requests/search",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/room-requests/search",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -920,7 +920,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/lost-items/{ref}/match",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/lost-items/{ref}/match",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -941,7 +941,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/lost-items/{ref}/claimant-code",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/lost-items/{ref}/claimant-code",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -962,7 +962,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/availability",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/availability",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1008,7 +1008,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/booking-holds/payment-email",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/booking-holds/payment-email",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1039,7 +1039,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/rooms/validate-context",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/rooms/validate-context",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1076,7 +1076,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://CAMBIAR-POR-URL-PUBLICA/v1/agent/claimant-verifications",
+      "url": "https://ownership-nsw-parallel-regarding.trycloudflare.com/v1/agent/claimant-verifications",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
