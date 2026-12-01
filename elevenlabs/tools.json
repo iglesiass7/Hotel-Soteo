@@ -7,7 +7,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/{ref}/follow-ups",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/{ref}/follow-ups",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -63,7 +63,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/{ref}/amend",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/{ref}/amend",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -134,7 +134,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/{ref}/cancel",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/{ref}/cancel",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -187,7 +187,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/transfers/check-offer",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/transfers/check-offer",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -233,7 +233,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/booking-holds",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/booking-holds",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -355,7 +355,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/lost-items",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/lost-items",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -433,7 +433,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -515,7 +515,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/leads",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/leads",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -563,7 +563,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/transfers",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/transfers",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -636,7 +636,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/guest-stays/search",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/guest-stays/search",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -676,7 +676,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/bookings/{reference}/status",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/bookings/{reference}/status",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -708,7 +708,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/flights",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/flights",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -744,7 +744,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/hotel-info",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/hotel-info",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -768,7 +768,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/lost-items/{ref}/status",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/lost-items/{ref}/status",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -800,7 +800,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/menu",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/menu",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -825,7 +825,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/nearby-places",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/nearby-places",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -853,7 +853,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/{ref}",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/{ref}",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -886,7 +886,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/services/availability",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/services/availability",
       "method": "GET",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -920,7 +920,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/room-requests/search",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/room-requests/search",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -955,7 +955,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/lost-items/{ref}/match",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/lost-items/{ref}/match",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -987,7 +987,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/booking-price",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/booking-price",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1079,7 +1079,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/lost-items/{ref}/claimant-code",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/lost-items/{ref}/claimant-code",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1111,7 +1111,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/availability",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/availability",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1157,7 +1157,7 @@
       "publico.ventas"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/booking-holds/payment-email",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/booking-holds/payment-email",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1188,7 +1188,7 @@
       "room_service"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/rooms/validate-context",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/rooms/validate-context",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
@@ -1225,7 +1225,7 @@
       "publico.objetos"
     ],
     "api_schema": {
-      "url": "https://solomon-unique-imposed-wednesday.trycloudflare.com/v1/agent/claimant-verifications",
+      "url": "https://rrp-swap-depend-sec.trycloudflare.com/v1/agent/claimant-verifications",
       "method": "POST",
       "request_headers": {
         "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"

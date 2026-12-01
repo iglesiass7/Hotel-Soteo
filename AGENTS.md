@@ -42,7 +42,7 @@ Si escribís un endpoint, la regla de negocio vive en `services/`, nunca en el p
 cd backend
 pip install -r requirements.txt
 python -m app.seed_demo --reset     # crea data/hotel_soteo_demo.sqlite3
-uvicorn app.main:app --reload       # http://localhost:8000/docs
+uvicorn app.main:app --reload --port 8010   # http://localhost:8010/docs (8000 lo usa Rynx en Docker)
 pytest -q                           # debe quedar en verde antes de cerrar una tarea
 ```
 

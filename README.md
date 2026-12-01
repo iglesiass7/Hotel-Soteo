@@ -20,18 +20,18 @@ cd backend
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m app.seed_demo --reset
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8010   # 8000 queda libre para otros proyectos (Rynx)
 ```
 
-- API y contrato interactivo: <http://localhost:8000/docs>
-- Salud y modos: <http://localhost:8000/health> → `email_mode` (`console`/`resend`) y `flights_mode` (`mock`/`aerodatabox`)
-- Tests: `pytest -q` (36 en verde)
+- API y contrato interactivo: <http://localhost:8010/docs>
+- Salud y modos: <http://localhost:8010/health> → `email_mode` (`console`/`resend`) y `flights_mode` (`mock`/`aerodatabox`)
+- Tests: `python -m pytest -q` (39 en verde)
 
 ### URL pública para ElevenLabs
 ElevenLabs necesita HTTPS público. Lo más rápido es un túnel:
 
 ```bash
-cloudflared tunnel --url http://localhost:8000     # o: ngrok http 8000
+cloudflared tunnel --url http://127.0.0.1:8010   # o: ngrok http 8010 (usar 127.0.0.1, no localhost)
 ```
 
 Copiá la URL en `backend/.env` (`PUBLIC_BASE_URL=...`, ver `.env.example`), reiniciá y exportá las tools:

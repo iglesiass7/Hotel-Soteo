@@ -21,7 +21,7 @@ def _env(name: str, default: str = "") -> str:
 class Settings:
     database_url: str = _env("DATABASE_URL", f"sqlite:///{BASE_DIR / 'data' / 'hotel_soteo_demo.sqlite3'}")
     hotel_tz_name: str = _env("HOTEL_TZ", "America/Argentina/Mendoza")
-    public_base_url: str = _env("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
+    public_base_url: str = _env("PUBLIC_BASE_URL", "http://localhost:8010").rstrip("/")
     reception_email: str = _env("RECEPTION_EMAIL", "recepcion@hotelsoteo.demo")
 
     # Secretos (en producción SIEMPRE por entorno; los defaults son solo para desarrollo local)
