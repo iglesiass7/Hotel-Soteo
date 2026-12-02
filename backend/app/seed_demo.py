@@ -8,26 +8,13 @@ from datetime import datetime, time, timedelta
 from sqlalchemy import select
 
 from .core.db import Base, SessionLocal, engine
-from .core.security import document_lookup_hash, hash_password, hash_secret
+from .core.security import document_lookup_hash, hash_password
 from .core.timeutil import hotel_today, local_to_utc_naive, now_utc
 from .models import (
     Booking, FoundItem, Floor, HotelContent, Lead, LostItemCase, MenuItem, Room, RoomRequest, RoomType, StaffUser,
 )
 
 DEMO_PASSWORD = "demo1234"
-DEMO_PIN_205 = "4321"
-
-PLACES = [
-    # TODO_VERIFICAR: reemplazar source_url por la URL oficial antes de la demo (spec sección 12.3).
-    ("parque-san-martin", "Parque General San Martín", "park", "Av. del Libertador, Ciudad de Mendoza (Portones del Parque)",
-     ["naturaleza", "caminata", "parque"], "TODO_VERIFICAR: sitio oficial Gobierno de Mendoza"),
-    ("cerro-gloria", "Cerro de la Gloria", "viewpoint", "Dentro del Parque General San Martín",
-     ["mirador", "historia", "monumento"], "TODO_VERIFICAR: sitio oficial Gobierno de Mendoza"),
-    ("museo-moyano", "Museo de Ciencias Naturales Juan Cornelio Moyano", "museum", "Parque General San Martín, Ciudad de Mendoza",
-     ["museo", "ciencia", "naturaleza"], "TODO_VERIFICAR: sitio oficial Gobierno de Mendoza"),
-    ("la-marchigiana-centro", "La Marchigiana Centro", "restaurant", "Patricias Mendocinas 1550, Ciudad de Mendoza",
-     ["pasta", "pastas", "italiana"], "TODO_VERIFICAR: sitio oficial de La Marchigiana"),
-]
 
 MENU = [
     ("Bife de chorizo con papas", "carnes", "Bife de 350 g a la parrilla con papas rústicas", "carne vacuna, papa, sal, aceite de oliva", [], 2400000),
@@ -118,15 +105,6 @@ def seed():
         "dinner": {"name": "Cena en el restaurante", "price_cents": 3_000_000, "unit": "por persona por noche", "notes": "menú del día"},
         "spa": {"name": "Acceso al spa y sauna", "price_cents": 2_000_000, "unit": "por persona por noche", "notes": "spa 10:00 a 21:00, sauna hasta 20:00"},
     }}))
-    db.add(HotelContent(kind="policy", slug="policy-checkin", title="Horarios de ingreso y salida (demo)",
-                        details_json={"text": "Check-in desde las 14:00 y check-out hasta las 10:00 (datos ficticios de la demo)."}))
-    db.add(HotelContent(kind="policy", slug="policy-hold", title="Pre-reservas",
-                        details_json={"text": "La pre-reserva se guarda 30 minutos hasta completar el pago de demostración."}))
-    db.add(HotelContent(kind="policy", slug="policy-towels", title="Batas y toallas",
-                        details_json={"text": "Sin cargo, sujetas a disponibilidad del personal."}))
-    for slug, title, cat, addr, tags, url in PLACES:
-        db.add(HotelContent(kind="place", slug=slug, title=title,
-                            details_json={"category": cat, "address": addr, "tags": tags, "source_url": url}))
     for name, cat, desc, ingr, allergens, price in MENU:
         db.add(MenuItem(name=name, category=cat, description=desc, ingredients=ingr, allergens_json=allergens,
                         price_cents=price, stock_qty=20, sale_from="12:00", sale_until="22:30"))
@@ -150,12 +128,15 @@ def seed():
     db.flush()
     for r in rooms.values():
         db.refresh(r)
+    from .services.extras import price_extras  # la 205 tiene desayuno y cena contratados (para get_room_stay)
+    aloj_extras, aloj_extras_total = price_extras(db, [{"code": "desayuno"}, {"code": "cena"}], nights=3, default_persons=2)
     booking("SOT-LLEGA1", "101", "Sofía Pereyra", "40111222", "sofia.demo@example.com", today, today + timedelta(days=2),
             "confirmed_demo_paid", "expected", demo_paid_at=now_utc())
-    booking("SOT-ALOJ205", "205", "Diego Ramírez", "35222333", "diego.demo@example.com", today - timedelta(days=1),
+    aloj_b = booking("SOT-ALOJ205", "205", "Diego Ramírez", "35222333", "diego.demo@example.com", today - timedelta(days=1),
             today + timedelta(days=2), "confirmed_demo_paid", "checked_in", demo_paid_at=now_utc(),
             checked_in_at=now_utc() - timedelta(hours=20), checked_in_by=staff["recepcion"].id,
-            room_pin_hash=hash_secret(DEMO_PIN_205))
+            extras_json={"extras": aloj_extras, "bed": {"code": "matrimonial", "label": "una cama matrimonial"}})
+    aloj_b.total_cents += aloj_extras_total
     booking("SOT-PEND01", "102", "Valentina Sosa", "38444555", "valentina.demo@example.com", today + timedelta(days=10),
             today + timedelta(days=12), "pending_demo_payment", hold_expires_at=now_utc() + timedelta(minutes=25))
     lucia = booking("SOT-LUCIA1", "102", "Lucía Fernández", "30111222", "lucia.demo@example.com", today - timedelta(days=6),
@@ -232,7 +213,7 @@ def seed():
     print(f"""
 Base de demo creada ({today}).
   Usuarios del panel (contraseña: {DEMO_PASSWORD}): {', '.join(s[0] for s in STAFF)}
-  Huésped alojado: habitación 205 (piso 1) · PIN de demo {DEMO_PIN_205}  ← solo para quien presenta
+  Huésped alojado: habitación 205 (piso 1) · sin PIN · desayuno y cena incluidos
   Objetos: celular Samsung en custodia (estadía de Lucía Fernández, doc 30111222) · reclamo abierto LO-MARTIN
   Combis: 10 pasajeros en 3 vuelos para el {tday}
 """)

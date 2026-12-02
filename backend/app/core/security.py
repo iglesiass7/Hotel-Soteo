@@ -27,7 +27,7 @@ def document_lookup_hash(doc: str) -> str:
 
 
 def hash_secret(value: str) -> str:
-    """Hash de códigos, PIN y tokens (HMAC con secreto del servidor)."""
+    """Hash de códigos y tokens (HMAC con secreto del servidor)."""
     return hmac.new(settings.signing_secret.encode(), value.strip().upper().encode(), hashlib.sha256).hexdigest()
 
 

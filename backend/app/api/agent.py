@@ -19,15 +19,7 @@ from .deps import agent_call, require_agent_secret
 router = APIRouter(prefix="/v1/agent", tags=["agente (ElevenLabs)"], dependencies=[Depends(require_agent_secret)])
 
 
-# ---------------------------------------------------------------- información (ambos agentes)
-@router.get("/hotel-info", summary="get_hotel_info")
-def get_hotel_info(topic: str = Query("todo", description="categorias | servicios | extras | politicas | todo"), db: Session = Depends(get_db)):
-    def run():
-        data = hotel_info.get_hotel_info(db, topic)
-        return {**data, "_message": "Datos vigentes del hotel. Respondé solo con esto."}
-    return agent_call(run)
-
-
+# ---------------------------------------------------------------- servicios por fecha (ambos agentes)
 @router.get("/services/availability", summary="get_service_availability")
 def get_service_availability(
     service: str = Query(description="desayuno | restaurante | spa | sauna | room_service | traslado"),
@@ -42,18 +34,6 @@ def get_service_availability(
         else:
             msg = f"{d.get('title', service)} cerrado el {d['date']}" + (f": {d['exception_reason']}." if d.get("exception_reason") else ".")
         return {**d, "_message": msg + " Distinguí horario habitual de la excepción del día."}
-    return agent_call(run)
-
-
-@router.get("/nearby-places", summary="get_nearby_places")
-def get_nearby_places(category: str | None = Query(None, description="restaurant | park | museum | viewpoint"),
-                      preference: str | None = Query(None, description="p. ej. pasta, naturaleza"),
-                      db: Session = Depends(get_db)):
-    def run():
-        places = hotel_info.nearby_places(db, category, preference)
-        msg = "Lugares externos aprobados (sin convenio). No inventes horarios, precios ni distancias." if places else \
-            "No tengo lugares aprobados para eso."
-        return {"places": places, "_message": msg}
     return agent_call(run)
 
 
@@ -181,7 +161,12 @@ def get_lost_item_status(ref: str, db: Session = Depends(get_db)):
 # ---------------------------------------------------------------- room service
 @router.post("/rooms/validate-context", summary="validate_room_context")
 def validate_room_context(body: S.RoomContextIn, db: Session = Depends(get_db)):
-    return agent_call(rr.validate_room_context, db, body.room_number, body.pin, body.conversation_id)
+    return agent_call(rr.validate_room_context, db, body.room_number, body.conversation_id)
+
+
+@router.post("/rooms/stay", summary="get_room_stay")
+def get_room_stay(body: S.RoomStayIn, db: Session = Depends(get_db)):
+    return agent_call(rr.get_room_stay, db, room_context_id=body.room_context_id, room_number=body.room_number)
 
 
 @router.post("/room-requests", summary="create_room_request")

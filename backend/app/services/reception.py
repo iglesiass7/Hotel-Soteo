@@ -5,7 +5,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from ..core.responses import ServiceError
-from ..core.security import hash_secret, numeric_code, read_context
+from ..core.security import read_context
 from ..core.config import settings
 from ..core.timeutil import fmt_ars, hotel_today, now_utc
 from ..models import Booking, FoundItem, Lead, LostItemCase, StaffUser
@@ -58,22 +58,19 @@ def today_board(db: Session, on: date | None) -> dict:
 
 
 def check_in(db: Session, user: StaffUser, booking_id: int) -> dict:
-    pin = numeric_code(4)
     res = db.execute(update(Booking).where(Booking.id == booking_id, Booking.status == "confirmed_demo_paid",
                                            Booking.stay_status == "expected")
-                     .values(stay_status="checked_in", checked_in_at=now_utc(), checked_in_by=user.id,
-                             room_pin_hash=hash_secret(pin), room_pin_attempts=0))
+                     .values(stay_status="checked_in", checked_in_at=now_utc(), checked_in_by=user.id))
     if res.rowcount != 1:
         db.rollback()
         raise ServiceError("invalid_state", "Solo se hace check-in de una reserva confirmada que todavía no llegó.", http_status=409)
     db.commit()
-    # El PIN se muestra UNA vez a recepción para entregarlo al huésped (demo).
-    return {"booking_id": booking_id, "stay_status": "checked_in", "room_pin_once": pin}
+    return {"booking_id": booking_id, "stay_status": "checked_in"}
 
 
 def check_out(db: Session, user: StaffUser, booking_id: int) -> dict:
     res = db.execute(update(Booking).where(Booking.id == booking_id, Booking.stay_status == "checked_in")
-                     .values(stay_status="checked_out", checked_out_at=now_utc(), checked_out_by=user.id, room_pin_hash=None))
+                     .values(stay_status="checked_out", checked_out_at=now_utc(), checked_out_by=user.id))
     if res.rowcount != 1:
         db.rollback()
         raise ServiceError("invalid_state", "Solo se hace check-out de un huésped alojado.", http_status=409)

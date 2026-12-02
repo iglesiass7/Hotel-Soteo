@@ -16,11 +16,10 @@
     "find_guest_stay": "tool_0001m8qsn75hfw8tf25yz1432z7x",
     "get_booking_status": "tool_8001m8qsn7spe888sgk08dgc0xz5",
     "get_flight_status": "tool_6201m8qsn8dqe5e8k9n79h3n4nqy",
-    "get_hotel_info": "tool_6001m8qsn92yfnsb4knacab1hbww",
     "get_lost_item_status": "tool_3001m8qsn9pgenyrj1r4t13w3qns",
     "get_menu": "tool_6801m8qsnab9e0ea8wsbag1ex144",
-    "get_nearby_places": "tool_1701m8qsnb0kfdn8p6m8hchf70fq",
     "get_room_request_status": "tool_2101m8qsnbmeefgvfgwt5e2rt2ey",
+    "get_room_stay": "tool_5501m8tbgpccey8vd5sg3yfvs1bt",
     "get_service_availability": "tool_6001m8qsncb0fj4ryqg13vvcehvd",
     "list_room_requests_for_room": "tool_2401m8qsnd3qfh0s3wjjzvzszcmj",
     "match_found_item": "tool_4901m8qsndrwf4pb25tptvnsdqw9",
@@ -43,5 +42,17 @@
       "agent_id": "agent_9001m8qst80ffj9v6ndrd84qagcw",
       "voice": "Tomas - Argentina & Uruguaya (QK4xDwo9ESPHA4JNUpX3)"
     }
-  }
+  },
+  "knowledge_base": {
+    "Hotel Soteo · Información del hotel": {
+      "id": "RffnHMOeJhLU6SzvpjvM",
+      "source": "elevenlabs/knowledge/hotel-soteo-info.md",
+      "usage_mode": "prompt",
+      "agents": [
+        "reservas_soteo",
+        "room_service_soteo"
+      ]
+    }
+  },
+  "_nota_kb": "Si cambiás hotel-soteo-info.md, actualizá el documento de la base de conocimiento en ElevenLabs (mismo id) o creá uno nuevo y reemplazalo en ambos agentes."
 }

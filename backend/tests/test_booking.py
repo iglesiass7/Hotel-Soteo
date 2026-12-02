@@ -31,8 +31,14 @@ def _hold(agent, quote_id, key="k1"):
 
 
 def test_agent_secret_required():
-    r = TestClient(app).get("/v1/agent/hotel-info")
+    r = TestClient(app).get("/v1/agent/menu")
     assert r.status_code == 401
+
+
+def test_info_estatica_ya_no_es_endpoint(agent):
+    # La info fija del hotel y los lugares cercanos viven en la base de conocimiento del agente.
+    assert agent.get("/v1/agent/hotel-info").status_code == 404
+    assert agent.get("/v1/agent/nearby-places").status_code == 404
 
 
 def test_reserva_feliz_y_pago_idempotente(agent, login):
@@ -131,13 +137,7 @@ def test_lead_sin_consentimiento_no_guarda_contacto(agent, login):
     assert leads[0]["contact"] is None
 
 
-def test_info_y_servicio_cerrado(agent, login):
-    info = agent.get("/v1/agent/hotel-info", params={"topic": "categorias"}).json()
-    tipos = {t["name"]: t["amenities"] for t in info["data"]["room_types"]}
-    # Todas tienen wifi y baño privado; la TV solo desde Confort; el jacuzzi solo en la Suite.
-    assert all("wifi" in a and "baño privado" in a for a in tipos.values())
-    assert "TV" not in tipos["Estándar"] and "TV" in tipos["Confort"]
-    assert "jacuzzi privado" in tipos["Suite Jacuzzi"] and "jacuzzi privado" not in tipos["Confort"]
+def test_servicio_cerrado(agent, login):
     today = hotel_today().isoformat()
     admin = login("admin")
     assert admin.put(f"/v1/admin/services/sauna/date-overrides/{today}", json={"closed": True, "reason": "mantenimiento"}).status_code == 200
@@ -145,11 +145,9 @@ def test_info_y_servicio_cerrado(agent, login):
     assert r["data"]["open"] is False and r["data"]["usual_hours"]["close"] == "20:00"
 
 
-def test_pastas_externas(agent):
+def test_menu_sin_pastas(agent):
     menu = agent.get("/v1/agent/menu").json()
     assert not any("pasta" in i["name"].lower() for i in menu["data"]["items"])
-    places = agent.get("/v1/agent/nearby-places", params={"preference": "pasta"}).json()
-    assert places["data"]["places"][0]["name"] == "La Marchigiana Centro"
 
 
 def test_extras_con_cargo_y_total_final(agent):
@@ -176,16 +174,10 @@ def test_extra_inexistente(agent):
     assert r["error_code"] == "unknown_extra"
 
 
-def test_hotel_info_extras_no_incluidos(agent):
-    info = agent.get("/v1/agent/hotel-info", params={"topic": "extras"}).json()
-    assert len(info["data"]["paid_extras"]) == 4 and "no están incluidos" in info["data"]["note_extras"]
-
-
-def test_camas_en_busqueda_y_hotel_info(agent):
+def test_camas_en_busqueda(agent):
     opt = _quote(agent, "Confort")
     assert opt["beds"]["codes"] == ["matrimonial", "separadas"]
-    info = agent.get("/v1/agent/hotel-info", params={"topic": "categorias"}).json()
-    suite = next(c for c in info["data"]["room_types"] if c["name"] == "Suite Jacuzzi")
+    suite = _quote(agent, "Suite Jacuzzi")
     assert suite["beds"]["options"] == ["una cama king size"]
 
 

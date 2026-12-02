@@ -33,7 +33,7 @@ Si escribís un endpoint, la regla de negocio vive en `services/`, nunca en el p
 - Importes en **centavos enteros**; fechas de estadía `DATE` local; eventos en UTC.
 - Zona horaria del hotel: `America/Argentina/Mendoza`.
 - Toda operación que escribe por pedido del agente acepta `idempotency_key`.
-- Secretos (documento, PIN, códigos, token de checkout) se guardan como hash/HMAC.
+- Secretos (documento, códigos, token de checkout) se guardan como hash/HMAC.
 - Nunca deducir el piso del número de habitación: siempre `rooms.floor_id`.
 - SQLite usa `BEGIN IMMEDIATE`: código async (como el SSE) nunca consulta la base en el bucle de eventos; usa `asyncio.to_thread` y cierra la sesión antes de `yield`.
 - Panel: la UI no concede permisos. Cada pantalla muestra lo que el backend devuelve; si falta un dato, se agrega al endpoint, no se inventa en el front.

@@ -38,7 +38,7 @@ export default function BookingDetail() {
 
   const history = [
     b.checked_out_at && { at: b.checked_out_at, title: "Check-out registrado", detail: "Recepción · acceso de habitación finalizado" },
-    b.checked_in_at && { at: b.checked_in_at, title: "Check-in registrado", detail: "Recepción · PIN de habitación entregado" },
+    b.checked_in_at && { at: b.checked_in_at, title: "Check-in registrado", detail: "Recepción · identidad comprobada" },
     b.demo_paid_at && { at: b.demo_paid_at, title: "Pago simulado registrado", detail: "Confirmado por el sistema · no es un cobro real" },
     ...b.emails.map((e) => e.sent_at && { at: e.sent_at, title: `Correo · ${EMAIL_KIND_LABEL[e.kind] ?? e.kind}`, detail: EMAIL_STATUS_LABEL[e.status] ?? e.status }),
     b.created_at && { at: b.created_at, title: "Pre-reserva creada", detail: "Cotización revalidada y habitación asignada" },

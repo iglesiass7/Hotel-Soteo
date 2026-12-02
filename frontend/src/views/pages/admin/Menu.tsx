@@ -45,7 +45,7 @@ export default function Menu() {
   return (
     <>
       <PageHeader eyebrow={`${me.role === "kitchen" ? "Cocina" : "Administración"} / Hotel Soteo`} title="Menú y disponibilidad" subtitle="Precios, stock y alérgenos vigentes" />
-      <Banner title="Cobro de comida por definir">Se registra el total del pedido. No se carga ni cobra automáticamente a la habitación.</Banner>
+      <Banner title="Almuerzo y cena a la habitación">Los pedidos de 12:00 a 16:59 cuentan como almuerzo y los de 17:00 a 22:30 como cena. Si la reserva tiene esa comida incluida, el pedido queda sin cargo; si no, se registra el total y el cobro queda por definir.</Banner>
       {notice && <Banner tone="ok" title={notice} />}
       {editing && (
         <Card title={`Editar plato · ${editing.name}`}>

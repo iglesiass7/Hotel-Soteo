@@ -105,8 +105,12 @@ class ClaimantVerifyIn(BaseModel):
 
 class RoomContextIn(BaseModel):
     room_number: str = Field(description="Número de habitación dicho por el huésped")
-    pin: str = Field(description="PIN de demostración de la habitación")
     conversation_id: str | None = None
+
+
+class RoomStayIn(BaseModel):
+    room_context_id: str | None = Field(None, description="room_context_id devuelto por validate_room_context")
+    room_number: str | None = Field(None, description="Número de habitación, si no hay room_context_id")
 
 
 class RoomRequestIn(BaseModel):

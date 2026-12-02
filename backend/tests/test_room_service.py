@@ -1,8 +1,5 @@
-from app.seed_demo import DEMO_PIN_205
-
-
-def _ctx(agent, room="205", pin=DEMO_PIN_205):
-    return agent.post("/v1/agent/rooms/validate-context", json={"room_number": room, "pin": pin, "conversation_id": "c9"}).json()
+def _ctx(agent, room="205"):
+    return agent.post("/v1/agent/rooms/validate-context", json={"room_number": room, "conversation_id": "c9"}).json()
 
 
 def _towels(agent, ctx, key="t1", qty=1, priority="normal"):
@@ -14,8 +11,8 @@ def _towels(agent, ctx, key="t1", qty=1, priority="normal"):
 def test_errores_de_habitacion(agent):
     assert _ctx(agent, "999")["error_code"] == "unknown_room"
     assert _ctx(agent, "101")["error_code"] == "room_not_checked_in"  # llega hoy, sin check-in
-    bad = _ctx(agent, pin="0000")
-    assert bad["error_code"] == "invalid_pin" and bad["data"]["attempts_left"] == 4
+    # Sin PIN: alcanza con el número de una habitación con estadía activa.
+    assert _ctx(agent)["status"] == "ok"
 
 
 def test_toallas_205_van_a_limpieza_piso_1(agent, login):
@@ -178,3 +175,71 @@ def test_mejora_de_categoria_lead(agent, login):
 def test_pisos_para_el_selector(login):
     floors = login("limpieza1").get("/v1/staff/floors").json()
     assert [f["number"] for f in floors] == [1, 2, 3]
+
+
+def test_get_room_stay_por_contexto_o_numero(agent):
+    ctx = _ctx(agent)["data"]["room_context_id"]
+    by_ctx = agent.post("/v1/agent/rooms/stay", json={"room_context_id": ctx}).json()
+    by_num = agent.post("/v1/agent/rooms/stay", json={"room_number": "205"}).json()
+    assert by_ctx["status"] == "ok" and by_ctx["data"] == by_num["data"]
+    d = by_ctx["data"]
+    assert d["reference"] == "SOT-ALOJ205" and d["room_type"] == "Confort" and d["nights"] == 3
+    assert d["meals_included"] == {"desayuno": True, "almuerzo": False, "cena": True}
+    assert d["spa_included"] is False and d["bed"] == "una cama matrimonial"
+    assert "desayuno, cena" in by_ctx["message_for_agent"]
+    assert agent.post("/v1/agent/rooms/stay", json={"room_number": "101"}).json()["error_code"] == "room_not_checked_in"
+    assert agent.post("/v1/agent/rooms/stay", json={}).json()["error_code"] == "room_required"
+
+
+def _food(agent, ctx, key, qty=1):
+    return agent.post("/v1/agent/room-requests", json={
+        "room_context_id": ctx, "type": "food", "items": [{"name": "Roll Mendoza", "quantity": qty}],
+        "detail": "", "priority": "normal", "priority_reason": "", "confirmed": True, "idempotency_key": key}).json()
+
+
+def test_franja_almuerzo_se_cobra_si_no_esta_incluido(agent, login):
+    # 14:00 (conftest) → almuerzo. La 205 tiene desayuno y cena, no almuerzo.
+    ctx = _ctx(agent)["data"]["room_context_id"]
+    stay = agent.post("/v1/agent/rooms/stay", json={"room_context_id": ctx}).json()
+    assert stay["data"]["current_meal"] == "almuerzo" and stay["data"]["current_meal_included"] is False
+    assert stay["data"]["meal_windows"] == {"almuerzo": "12:00–16:59", "cena": "17:00–22:30"}
+    r = _food(agent, ctx, "alm1")["data"]
+    assert r["meal"] == "almuerzo" and r["included_in_plan"] is False and r["total_text"] == "ARS 19.000"
+    t = login("cocina").get("/v1/staff/room-requests").json()[0]
+    assert t["meal"] == "almuerzo" and t["included_in_plan"] is False and t["total_text"] == "ARS 19.000"
+
+
+def test_franja_cena_incluida_no_tiene_costo(agent, login, monkeypatch):
+    from datetime import datetime
+    from app.core.config import settings
+    monkeypatch.setattr("app.services.room_requests.hotel_now", lambda: datetime(2026, 11, 30, 20, 0, tzinfo=settings.tz))
+    ctx = _ctx(agent)["data"]["room_context_id"]
+    stay = agent.post("/v1/agent/rooms/stay", json={"room_number": "205"}).json()
+    assert stay["data"]["current_meal"] == "cena" and stay["data"]["current_meal_included"] is True
+    assert "cuentan como cena" in stay["message_for_agent"]
+    resp = _food(agent, ctx, "cena1", qty=2)
+    r = resp["data"]
+    assert r["meal"] == "cena" and r["included_in_plan"] is True and r["total_text"] is None
+    assert "no tiene costo" in resp["message_for_agent"]
+    # Un cambio con el pedido pendiente sigue sin costo.
+    am = agent.post(f"/v1/agent/room-requests/{r['reference']}/amend", json={
+        "room_context_id": ctx, "new_items": [{"name": "Roll Mendoza", "quantity": 3}], "expected_version": r["version"],
+        "confirmed": True, "idempotency_key": "cena1-am"}).json()["data"]
+    assert am["result"] == "applied" and am["total_text"] is None and am["included_in_plan"] is True
+    # El panel muestra el pedido como incluido, sin total a cobrar.
+    cocina = login("cocina")
+    t = cocina.get("/v1/staff/room-requests").json()[0]
+    assert t["included_in_plan"] is True and t["meal"] == "cena" and t["total_text"] is None
+    cocina.post(f"/v1/staff/room-requests/{t['id']}/claim")
+    cocina.post(f"/v1/staff/room-requests/{t['id']}/complete")
+    entrega = login("roomservice").get("/v1/staff/room-requests").json()[0]
+    assert entrega["included_in_plan"] is True and entrega["total_text"] is None
+
+
+def test_check_in_sin_pin_habilita_la_habitacion(agent, login):
+    rec = login("recepcion")
+    bid = next(b["id"] for b in rec.get("/v1/reception/bookings", params={"q": "SOT-LLEGA1"}).json()
+               if b["reference"] == "SOT-LLEGA1")
+    r = rec.post(f"/v1/reception/bookings/{bid}/check-in")
+    assert r.status_code == 200 and r.json() == {"booking_id": bid, "stay_status": "checked_in"}
+    assert _ctx(agent, "101")["status"] == "ok"

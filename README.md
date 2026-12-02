@@ -57,7 +57,7 @@ python scripts/export_elevenlabs_tools.py https://TU-URL
 | Qué | Dato |
 |---|---|
 | Usuarios del panel | `admin, recepcion, cocina, limpieza1, limpieza2, roomservice, mantenimiento, encargada, chofer` · contraseña `demo1234` |
-| Huésped alojado | habitación **205** (registrada en el **piso 1**) · PIN **4321** (solo para quien presenta) |
+| Huésped alojado | habitación **205** (registrada en el **piso 1**) · sin PIN · reserva SOT-ALOJ205 con desayuno y cena contratados |
 | Llega hoy | SOT-LLEGA1 (Sofía Pereyra, hab. 101) |
 | Pre-reserva sin pago | SOT-PEND01 |
 | Objeto en custodia | celular Samsung negro, funda con iniciales LF (estadía de **Lucía Fernández**, doc **30111222**) |
@@ -82,13 +82,15 @@ python scripts/export_elevenlabs_tools.py https://TU-URL
 
 ## Mapa del repo
 Ver `AGENTS.md`. Specs por flujo en `specs/active/`, plan técnico en `docs/architecture.md`,
-prompts y tools de ElevenLabs en `elevenlabs/`.
+prompts y tools de ElevenLabs en `elevenlabs/`; la información estática del hotel (categorías, extras,
+horarios, políticas, lugares cercanos) está en `elevenlabs/knowledge/hotel-soteo-info.md`, cargada como
+base de conocimiento de los dos agentes.
 
 ## Estado
 
 | Parte | Estado |
 |---|---|
-| Backend: 17 tablas, 4 flujos, 25 tools, panel API, SSE | ✅ con tests |
+| Backend: 17 tablas, 4 flujos, 25 tools + base de conocimiento, panel API, SSE | ✅ con tests |
 | Prompts de nodos y `tools.json` | ✅ listos para cargar |
 | Agentes en ElevenLabs | ✅ cargados (workflow público + room service) |
 | Panel React: 37 pantallas del Figma en escritorio, tablet y móvil | ✅ revisado en navegador |

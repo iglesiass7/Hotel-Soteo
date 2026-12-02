@@ -741,31 +741,6 @@
   },
   {
     "type": "webhook",
-    "name": "get_hotel_info",
-    "description": "Datos vigentes del hotel: categorías y comodidades, servicios y horarios, extras con cargo (desayuno, almuerzo, cena, spa) y políticas.",
-    "assign_to": [
-      "publico.ventas",
-      "room_service"
-    ],
-    "api_schema": {
-      "url": "https://amenity-jukebox-pawing.ngrok-free.dev/v1/agent/hotel-info",
-      "method": "GET",
-      "request_headers": {
-        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
-      },
-      "query_params_schema": {
-        "properties": {
-          "topic": {
-            "type": "string",
-            "description": "categorias | servicios | extras | politicas | todo"
-          }
-        },
-        "required": []
-      }
-    }
-  },
-  {
-    "type": "webhook",
     "name": "get_lost_item_status",
     "description": "Estado del caso; exige identidad verificada.",
     "assign_to": [
@@ -822,35 +797,6 @@
   },
   {
     "type": "webhook",
-    "name": "get_nearby_places",
-    "description": "Lugares externos reales aprobados (parque, cerro, museo, restaurante). Sin convenio.",
-    "assign_to": [
-      "publico.ventas",
-      "room_service"
-    ],
-    "api_schema": {
-      "url": "https://amenity-jukebox-pawing.ngrok-free.dev/v1/agent/nearby-places",
-      "method": "GET",
-      "request_headers": {
-        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
-      },
-      "query_params_schema": {
-        "properties": {
-          "category": {
-            "type": "string",
-            "description": "restaurant | park | museum | viewpoint"
-          },
-          "preference": {
-            "type": "string",
-            "description": "p. ej. pasta, naturaleza"
-          }
-        },
-        "required": []
-      }
-    }
-  },
-  {
-    "type": "webhook",
     "name": "get_room_request_status",
     "description": "Estado real de una solicitud de la habitación.",
     "assign_to": [
@@ -878,6 +824,35 @@
         "required": [
           "room_context_id"
         ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_room_stay",
+    "description": "Datos de la estadía: reserva, fechas, categoría, camas, comidas contratadas (desayuno, almuerzo, cena), si tiene spa pago y si un pedido de comida hecho ahora cuenta como almuerzo (12:00–16:59) o cena (17:00–22:30) y está incluido. Usala antes de leer el total de un pedido de comida.",
+    "assign_to": [
+      "room_service"
+    ],
+    "api_schema": {
+      "url": "https://amenity-jukebox-pawing.ngrok-free.dev/v1/agent/rooms/stay",
+      "method": "POST",
+      "request_headers": {
+        "X-Agent-Secret": "<<configurar como secreto en ElevenLabs>>"
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "room_context_id": {
+            "type": "string",
+            "description": "room_context_id devuelto por validate_room_context"
+          },
+          "room_number": {
+            "type": "string",
+            "description": "Número de habitación, si no hay room_context_id"
+          }
+        },
+        "required": []
       }
     }
   },
@@ -1187,7 +1162,7 @@
   {
     "type": "webhook",
     "name": "validate_room_context",
-    "description": "Valida habitación + PIN y devuelve room_context_id (no leerlo). Necesario para pedidos.",
+    "description": "Valida que la habitación tenga una estadía activa (solo con el número, sin PIN) y devuelve room_context_id (no leerlo). Necesario para pedidos.",
     "assign_to": [
       "room_service"
     ],
@@ -1204,10 +1179,6 @@
             "type": "string",
             "description": "Número de habitación dicho por el huésped"
           },
-          "pin": {
-            "type": "string",
-            "description": "PIN de demostración de la habitación"
-          },
           "conversation_id": {
             "type": "string",
             "dynamic_variable": "system__conversation_id",
@@ -1215,8 +1186,7 @@
           }
         },
         "required": [
-          "room_number",
-          "pin"
+          "room_number"
         ]
       }
     }

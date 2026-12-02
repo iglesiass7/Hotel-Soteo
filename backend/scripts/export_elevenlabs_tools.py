@@ -11,9 +11,7 @@ from app.main import app  # noqa: E402
 
 # Qué herramienta va en qué agente/rama (spec sección 8: permisos acotados por rama).
 ASSIGNMENT = {
-    "get_hotel_info": ["publico.ventas", "room_service"],
     "get_service_availability": ["publico.ventas", "room_service"],
-    "get_nearby_places": ["publico.ventas", "room_service"],
     "search_availability": ["publico.ventas"],
     "price_booking": ["publico.ventas"],
     "create_booking_hold": ["publico.ventas"],
@@ -30,6 +28,7 @@ ASSIGNMENT = {
     "match_found_item": ["publico.objetos"],
     "get_lost_item_status": ["publico.objetos"],
     "validate_room_context": ["room_service"],
+    "get_room_stay": ["room_service"],
     "get_menu": ["room_service"],
     "create_room_request": ["room_service"],
     "list_room_requests_for_room": ["room_service"],
@@ -40,9 +39,7 @@ ASSIGNMENT = {
 }
 
 DESCRIPTIONS = {
-    "get_hotel_info": "Datos vigentes del hotel: categorías y comodidades, servicios y horarios, extras con cargo (desayuno, almuerzo, cena, spa) y políticas.",
     "get_service_availability": "Si un servicio (desayuno, restaurante, spa, sauna, room_service, traslado) está abierto en una fecha y su horario.",
-    "get_nearby_places": "Lugares externos reales aprobados (parque, cerro, museo, restaurante). Sin convenio.",
     "search_availability": "Busca habitaciones libres y cotiza para fechas y huéspedes. Devuelve quote_id por opción.",
     "price_booking": "Calcula el desglose y el TOTAL FINAL (habitación + extras con cargo + traslados) antes de reservar. No guarda nada. Usala siempre antes de pedir la confirmación final.",
     "create_booking_hold": "Crea la pre-reserva tras confirmación explícita del total de price_booking. Devuelve referencia y booking_context_id (no leerlo).",
@@ -58,7 +55,8 @@ DESCRIPTIONS = {
     "verify_claimant": "Valida el código que dice el reclamante (10 min, 5 intentos).",
     "match_found_item": "Busca coincidencias con objetos encontrados. Solo tras verificar identidad.",
     "get_lost_item_status": "Estado del caso; exige identidad verificada.",
-    "validate_room_context": "Valida habitación + PIN y devuelve room_context_id (no leerlo). Necesario para pedidos.",
+    "validate_room_context": "Valida que la habitación tenga una estadía activa (solo con el número, sin PIN) y devuelve room_context_id (no leerlo). Necesario para pedidos.",
+    "get_room_stay": "Datos de la estadía: reserva, fechas, categoría, camas, comidas contratadas (desayuno, almuerzo, cena), si tiene spa pago y si un pedido de comida hecho ahora cuenta como almuerzo (12:00–16:59) o cena (17:00–22:30) y está incluido. Usala antes de leer el total de un pedido de comida.",
     "get_menu": "Menú vigente con precios, alérgenos, stock y horario. No hay pastas.",
     "create_room_request": "Crea pedido de comida, toallas/batas, limpieza o avería, tras confirmar. El backend decide piso y equipo.",
     "list_room_requests_for_room": "Lista solicitudes recientes de la habitación validada para identificar cuál es.",
@@ -79,7 +77,7 @@ COMMON_DESC = {
     "case_reference": "Número de caso del reclamo (p. ej. LO-ABC123)",
     "code": "Código de 6 dígitos que dice el reclamante",
     "name": "Nombre y apellido", "document": "Número de documento", "reference": "Referencia si la recuerda",
-    "room_number": "Número de habitación si lo recuerda", "pin": "PIN de la habitación",
+    "room_number": "Número de habitación si lo recuerda",
     "leg": "Trayecto de traslado verificado con check_transfer_offer", "new_items": "Pedido final [{name, quantity}]",
     "flight_number": "Número de vuelo", "flight_date": "Fecha del vuelo YYYY-MM-DD", "passengers": "Cantidad de pasajeros",
     "airport": "Código IATA (MDZ)", "extras": "Extras con cargo: [{code, persons}] con code = desayuno | almuerzo | cena | spa",

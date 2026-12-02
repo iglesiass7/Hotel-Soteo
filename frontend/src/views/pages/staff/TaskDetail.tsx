@@ -68,7 +68,9 @@ export default function TaskDetail() {
     { label: "Estado", value: `${REQUEST_STATUS_LABEL[r.status] ?? r.status} · versión ${r.version}` },
     { label: "Prioridad / motivo", value: `${PRIORITY_LABEL[r.priority] ?? r.priority}${r.priority_reason ? ` · ${r.priority_reason}` : ""}` },
     { label: r.items?.length ? "Ítems" : "Solicitud", value: r.items?.length ? itemsText(r.items) : r.description },
-    r.total_text ? { label: "Total registrado", value: `${r.total_text} · cobro por definir` } : null,
+    r.included_in_plan
+      ? { label: "Cobro", value: `Sin cargo · ${r.meal ?? "comida"} incluida en la reserva` }
+      : r.total_text ? { label: "Total registrado", value: `${r.total_text}${r.meal ? ` · ${r.meal}` : ""} · cobro por definir` } : null,
     changePending ? { label: "Cambio", value: changeText } : null,
     r.follow_up_count ? { label: "Seguimientos", value: `${plural(r.follow_up_count, "llamado adicional", "llamados adicionales")}${r.last_follow_up_reason ? ` · «${r.last_follow_up_reason}»` : ""}` } : null,
     r.eta_minutes ? { label: "Estimación del personal", value: `${r.eta_minutes} minutos · información orientativa` } : null,

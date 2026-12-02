@@ -15,8 +15,8 @@ export function CheckIn() {
   const navigate = useNavigate();
   const { data: b, error, loading } = useBooking(id);
   const [identity, setIdentity] = useState(false);
-  const [pin, setPin] = useState<string | null>(null);
-  const action = useAction(() => api.post<{ room_pin_once: string }>(`/v1/reception/bookings/${id}/check-in`));
+  const [done, setDone] = useState(false);
+  const action = useAction(() => api.post<{ booking_id: number; stay_status: string }>(`/v1/reception/bookings/${id}/check-in`));
 
   if (loading && !b) return <Loading />;
   if (!b) return <ErrorBanner error={error} />;
@@ -24,16 +24,15 @@ export function CheckIn() {
 
   async function confirm() {
     const r = await action.run();
-    if (r) setPin(r.room_pin_once);
+    if (r) setDone(true);
   }
 
   return (
     <>
       <PageHeader eyebrow="Recepción / Hotel Soteo" title="Registrar check-in" subtitle={`${b.reference} · ${b.guest_name} · Habitación ${b.room}`} />
-      {pin ? (
+      {done ? (
         <Banner tone="ok" title="Ingreso registrado">
-          <p>Entregá este PIN al huésped para usar el asistente de la habitación. <strong>No se vuelve a mostrar.</strong></p>
-          <p className="pin" aria-label={`PIN ${pin.split("").join(" ")}`}>{pin}</p>
+          El huésped ya puede pedir room service desde el teléfono de la habitación, diciendo su número de habitación.
         </Banner>
       ) : (
         <Banner title={canCheckIn ? "Comprobá a la persona antes de ingresar" : "No se puede registrar el ingreso"}>
@@ -47,13 +46,13 @@ export function CheckIn() {
           { label: "Documento registrado", value: b.document_hint },
           { label: "Estadía", value: `${longDate(b.check_in)} → ${longDate(b.check_out)}` },
         ]} />
-        {!pin && canCheckIn && (
+        {!done && canCheckIn && (
           <Checkbox label="Identidad comprobada en recepción con documento" checked={identity} onChange={setIdentity} />
         )}
       </Card>
       <ErrorBanner error={action.error} />
       <div className="btn-row btn-row--stack">
-        {!pin && <Button onClick={() => void confirm()} disabled={!canCheckIn || !identity} busy={action.busy}>Confirmar ingreso</Button>}
+        {!done && <Button onClick={() => void confirm()} disabled={!canCheckIn || !identity} busy={action.busy}>Confirmar ingreso</Button>}
         <Button tone="secondary" onClick={() => navigate(`/reservas/${b.id}`)}>Volver a reserva</Button>
       </div>
       <p className="muted" style={{ fontSize: 14 }}>La acción registra empleado y hora. Un segundo check-in no vuelve a aplicarse.</p>

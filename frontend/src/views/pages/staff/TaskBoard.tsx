@@ -60,7 +60,7 @@ export default function TaskBoard() {
 
   function card(r: RoomRequest) {
     const floor = floorNumber(floors, r.floor_id);
-    const where = [r.room && `Hab. ${r.room}`, floor && `Piso ${floor}`, r.type === "food" && r.total_text].filter(Boolean).join(" · ");
+    const where = [r.room && `Hab. ${r.room}`, floor && `Piso ${floor}`, r.type === "food" && (r.included_in_plan ? `${r.meal ?? "comida"} incluida · sin cargo` : r.total_text)].filter(Boolean).join(" · ");
     const who = r.assigned_to === me.id ? "Asignada a vos" : r.assigned_to ? `Tomada por ${claimedBy(r) ?? "otra persona"}` : "Sin asignar";
     const detail =
       r.follow_up_count > 0 && r.status !== "completed" ? `${plural(r.follow_up_count, "llamado")} · Aviso al encargado`

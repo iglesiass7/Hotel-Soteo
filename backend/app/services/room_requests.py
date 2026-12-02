@@ -39,32 +39,104 @@ def _floor_or_error(db: Session, room: Room) -> Floor:
     return floor
 
 
-def validate_room_context(db: Session, room_number: str, pin: str, conversation_id: str | None) -> dict:
+def validate_room_context(db: Session, room_number: str, conversation_id: str | None) -> dict:
+    """Valida que la habitación exista y tenga una estadía activa. Decisión del equipo: sin PIN."""
+    room, _booking = _room_with_stay(db, room_number)
+    ctx = sign_context("room", {"r": room.id, "b": _booking.id, "c": conversation_id or ""})
+    return {"room_context_id": ctx, "room_number": room.number, "valid_minutes": settings.room_context_minutes,
+            "_message": f"Habitación {room.number} validada. No leas en voz alta el room_context_id."}
+
+
+def _room_with_stay(db: Session, room_number: str) -> tuple[Room, Booking]:
     room = db.scalar(select(Room).where(Room.number == str(room_number).strip()))
     if not room or not room.active:
         raise ServiceError("unknown_room", f"La habitación {room_number} no existe. Repetí el número y pedí que lo corrija.")
     booking = _active_stay(db, room)
     if not booking:
-        raise ServiceError("room_not_checked_in", "No pude validar el acceso: esa habitación no tiene una estadía activa. Ofrecé contactar a recepción.")
-    if booking.room_pin_attempts >= settings.max_attempts:
-        raise ServiceError("pin_attempts_exceeded", "Se superaron los intentos de PIN. Derivá a recepción.")
-    if not verify_secret(str(pin), booking.room_pin_hash):
-        booking.room_pin_attempts += 1
-        db.commit()
-        left = settings.max_attempts - booking.room_pin_attempts
-        raise ServiceError("invalid_pin", f"El PIN no coincide. Quedan {left} intentos.", {"attempts_left": left})
+        raise ServiceError("room_not_checked_in", "Esa habitación no tiene una estadía activa. Ofrecé contactar a recepción.")
     _floor_or_error(db, room)
-    booking.room_pin_attempts = 0
-    db.commit()
-    ctx = sign_context("room", {"r": room.id, "b": booking.id, "c": conversation_id or ""})
-    return {"room_context_id": ctx, "room_number": room.number, "valid_minutes": settings.room_context_minutes,
-            "_message": f"Habitación {room.number} validada. No leas en voz alta el room_context_id."}
+    return room, booking
+
+
+MEAL_CODES = {"breakfast": "desayuno", "lunch": "almuerzo", "dinner": "cena"}
+
+# Franjas de pedidos de comida a la habitación (hora del hotel). Decisión del equipo:
+# lo que se pide de 12:00 a 16:59 cuenta como almuerzo y de 17:00 a 22:30 como cena.
+# Con eso el backend decide si el pedido está incluido en la reserva (extra almuerzo o cena).
+MEAL_WINDOWS = (("lunch", "12:00", "16:59"), ("dinner", "17:00", "22:30"))
+INCLUDED = "included_in_plan"  # payment_method de un pedido de comida incluido en la reserva
+
+
+def meal_windows_text() -> dict:
+    return {MEAL_CODES[code]: f"{start}–{end}" for code, start, end in MEAL_WINDOWS}
+
+
+def current_meal(now: datetime | None = None) -> tuple[str, str, str] | None:
+    """(código, desde, hasta) de la franja actual, o None fuera de las franjas."""
+    hhmm = (now or hotel_now()).strftime("%H:%M")
+    for code, start, end in MEAL_WINDOWS:
+        if start <= hhmm <= end:
+            return code, start, end
+    return None
+
+
+def _booking_extra_codes(b: Booking) -> set[str]:
+    return {e.get("code") for e in (b.extras_json or {}).get("extras") or []}
+
+
+def _meal_coverage(b: Booking) -> tuple[str | None, bool, str]:
+    """Qué comida es un pedido hecho ahora, si está incluida y una frase para el agente."""
+    cur = current_meal()
+    if not cur:
+        return None, False, "Ahora no es horario de almuerzo ni de cena (12:00–22:30)."
+    code, start, end = cur
+    label = MEAL_CODES[code]
+    included = code in _booking_extra_codes(b)
+    text = f"Los pedidos de {start} a {end} cuentan como {label}. "
+    text += (f"La reserva tiene {label} incluido: el pedido no tiene costo." if included
+             else f"La reserva no tiene {label} incluido: el pedido se cobra.")
+    return label, included, text
+
+
+def get_room_stay(db: Session, room_context_id: str | None = None, room_number: str | None = None) -> dict:
+    """Datos de la estadía en curso: fechas, categoría, camas, comidas y spa contratados."""
+    if room_context_id:
+        room, b = room_from_context(db, room_context_id)
+    elif room_number:
+        room, b = _room_with_stay(db, room_number)
+    else:
+        raise ServiceError("room_required", "Necesito el número de habitación o el room_context_id.")
+    data = b.extras_json or {}
+    extras = data.get("extras") or []
+    codes = _booking_extra_codes(b)
+    meals = {name: code in codes for code, name in MEAL_CODES.items()}
+    floor = db.get(Floor, room.floor_id) if room.floor_id else None
+    nights = (b.check_out - b.check_in).days
+    included = [n for n, v in meals.items() if v]
+    cur_meal, cur_included, cur_text = _meal_coverage(b)
+    msg = (f"Reserva {b.reference}, habitación {room.number}. "
+           + (f"Comidas contratadas: {', '.join(included)}." if included else "No tiene comidas contratadas.")
+           + (" Tiene acceso al spa pago." if "spa" in codes else " No tiene spa pago.")
+           + f" {cur_text}")
+    return {
+        "reference": b.reference, "guest_name": b.guest_name, "room_number": room.number,
+        "floor": floor.label if floor else None, "room_type": room.room_type.name if room.room_type else None,
+        "check_in": b.check_in.isoformat(), "check_out": b.check_out.isoformat(), "nights": nights,
+        "adults": b.adults, "children": b.children, "bed": (data.get("bed") or {}).get("label"),
+        "meals_included": meals, "spa_included": "spa" in codes,
+        "meal_windows": meal_windows_text(), "current_meal": cur_meal, "current_meal_included": cur_included,
+        "extras": [{"name": e["name"], "persons": e["persons"], "nights": e["nights"]} for e in extras],
+        "transfers": [{"direction": t.get("direction"), "flight_number": t.get("flight_number"),
+                       "flight_date": t.get("flight_date")} for t in data.get("transfers") or []],
+        "booking_status": b.status, "stay_status": b.stay_status,
+        "_message": msg,
+    }
 
 
 def room_from_context(db: Session, room_context_id: str) -> tuple[Room, Booking]:
     data = read_context("room", room_context_id or "", settings.room_context_minutes * 60)
     if not data:
-        raise ServiceError("identity_required", "El contexto de habitación no es válido o venció. Pedí de nuevo número y PIN.")
+        raise ServiceError("identity_required", "El contexto de habitación no es válido o venció. Pedí de nuevo el número de habitación.")
     room, booking = db.get(Room, data["r"]), db.get(Booking, data["b"])
     if not room or not booking or booking.stay_status != "checked_in" or booking.room_id != room.id:
         raise ServiceError("room_not_checked_in", "La estadía ya no está activa. Derivá a recepción.")
@@ -133,6 +205,7 @@ def _public_view(db: Session, req: RoomRequest) -> dict:
     return {
         "reference": req.reference, "type": req.type, "status": req.status, "stage": stage,
         "items": req.items_json, "total_text": fmt_ars(req.total_cents) if req.total_cents else None,
+        "meal": req.meal, "included_in_plan": req.payment_method == INCLUDED,
         "version": req.version, "eta_minutes_from_staff": eff.eta_minutes,
         "change_pending_staff": req.change_status == "pending",
         "created_at_utc": req.created_at.isoformat(),
@@ -144,6 +217,11 @@ def _get_room_request(db: Session, room: Room, reference: str) -> RoomRequest:
     if not req or req.room_id != room.id:
         raise ServiceError("request_not_found", "No encuentro esa solicitud para esta habitación.")
     return req
+
+
+def _charge(req: RoomRequest, total: int) -> int:
+    """Lo que se registra como cobro: 0 si la comida está incluida en la reserva."""
+    return 0 if req.payment_method == INCLUDED else total
 
 
 # ---------------------------------------------------------------- crear (agente)
@@ -167,14 +245,16 @@ def create_room_request(
     floor = _floor_or_error(db, room)  # se vuelve a leer rooms.floor_id
     team = N.TEAM_FOR_TYPE[type_]
     total, resolved, warnings = 0, items or [], []
+    meal, included, meal_text = None, False, ""
     if type_ == "food":
         resolved, total, warnings = _resolve_food_items(db, items)
         _apply_stock(db, resolved, -1)
+        meal, included, meal_text = _meal_coverage(booking)
     req = RoomRequest(
         reference=public_reference("RQ"), room_id=room.id, floor_id=floor.id, booking_id=booking.id, type=type_,
-        team=team, description=detail or "", items_json=resolved, total_cents=total,
-        payment_method="to_be_defined" if type_ == "food" else None, priority=priority,
-        priority_reason=priority_reason, idempotency_key=idempotency_key,
+        team=team, description=detail or "", items_json=resolved, total_cents=0 if included else total,
+        payment_method=(INCLUDED if included else "to_be_defined") if type_ == "food" else None, meal=meal,
+        priority=priority, priority_reason=priority_reason, idempotency_key=idempotency_key,
     )
     db.add(req)
     db.flush()
@@ -182,8 +262,10 @@ def create_room_request(
     N.notify_team(db, team, floor.id, "new_request", f"room_request:{req.id}", priority)
     db.commit()
     msg = f"Solicitud {req.reference} registrada para {TEAM_LABEL[team]}."
-    if total:
-        msg += f" Total {fmt_ars(total)} (el método de pago queda a definir)."
+    if type_ == "food":
+        msg += f" {meal_text}"
+    if req.total_cents:
+        msg += f" Total {fmt_ars(req.total_cents)} (el método de pago queda a definir)."
     msg += " No digas que alguien ya va en camino."
     return {**_public_view(db, req), "team": TEAM_LABEL[team], "warnings": warnings, "_message": msg}
 
@@ -294,13 +376,14 @@ def amend_request(db: Session, *, room_context_id: str, reference: str, new_item
             _apply_stock(db, req.items_json, +1)
             resolved, total, _ = _resolve_food_items(db, new_items)
             _apply_stock(db, resolved, -1)
-            req.items_json, req.total_cents = resolved, total
+            req.items_json, req.total_cents = resolved, _charge(req, total)
         else:
             req.items_json = new_items
         req.version += 1
         N.notify_team(db, req.team, req.floor_id, "request_changed", f"room_request:{req.id}", req.priority)
         result = {"result": "applied", "version": req.version, "total_text": fmt_ars(req.total_cents) if req.total_cents else None,
-                  "_message": "Cambio aplicado."}
+                  "included_in_plan": req.payment_method == INCLUDED,
+                  "_message": "Cambio aplicado." + (f" Sigue incluido en la reserva ({req.meal}): sin costo." if req.payment_method == INCLUDED else "")}
     elif req.status == "in_progress":
         if req.type == "food":
             _resolve_food_items(db, new_items)  # valida que exista y haya stock; se aplica al aceptar
@@ -320,13 +403,15 @@ def amend_request(db: Session, *, room_context_id: str, reference: str, new_item
             _apply_stock(db, extra_items, -1)
             extra = RoomRequest(reference=public_reference("RQ"), room_id=req.room_id, floor_id=req.floor_id,
                                 booking_id=req.booking_id, parent_request_id=req.id, type="food", team="kitchen",
-                                description=f"Adicional de {req.reference}", items_json=extra_items, total_cents=extra_total,
-                                payment_method="to_be_defined", priority=req.priority)
+                                description=f"Adicional de {req.reference}", items_json=extra_items,
+                                total_cents=0 if req.payment_method == INCLUDED else extra_total,
+                                payment_method=req.payment_method or "to_be_defined", meal=req.meal, priority=req.priority)
             db.add(extra)
             db.flush()
             _hist(extra, "created", "agent", addition_to=req.reference)
             N.notify_team(db, "kitchen", req.floor_id, "new_request", f"room_request:{extra.id}", req.priority)
-            result = {"result": "applied", "additional_reference": extra.reference, "total_text": fmt_ars(extra_total),
+            result = {"result": "applied", "additional_reference": extra.reference,
+                      "total_text": fmt_ars(extra.total_cents) if extra.total_cents else None,
                       "_message": f"El pedido original ya estaba listo; registré los platos adicionales como {extra.reference}."}
         else:
             _create_review(db, req, f"Cambio pedido con la comida ya lista: {new_items}")
@@ -440,7 +525,8 @@ def complete(db: Session, user: StaffUser, req_id: int) -> RoomRequest:
         delivery = RoomRequest(reference=f"{req.reference}-E", room_id=req.room_id, floor_id=req.floor_id,
                                booking_id=req.booking_id, parent_request_id=req.id, type="food_delivery",
                                team="room_service", description=f"Entregar pedido {req.reference}",
-                               items_json=req.items_json, total_cents=req.total_cents, priority=req.priority)
+                               items_json=req.items_json, total_cents=req.total_cents, payment_method=req.payment_method,
+                               meal=req.meal, priority=req.priority)
         db.add(delivery)
         db.flush()
         _hist(delivery, "created", "system", from_kitchen=req.reference)
@@ -469,7 +555,7 @@ def resolve_change(db: Session, user: StaffUser, req_id: int, accept: bool, reas
                 _apply_stock(db, req.items_json, +1)
                 resolved, total, _ = _resolve_food_items(db, change["items"], check_time=False)
                 _apply_stock(db, resolved, -1)
-                req.items_json, req.total_cents = resolved, total
+                req.items_json, req.total_cents = resolved, _charge(req, total)
             else:
                 req.items_json = change["items"]
         req.version += 1
@@ -524,6 +610,7 @@ def staff_view(db: Session, req: RoomRequest) -> dict:
         "id": req.id, "reference": req.reference, "type": req.type, "team": req.team,
         "room": req.room.number if req.room else None, "floor_id": req.floor_id, "description": req.description,
         "items": req.items_json, "total_text": fmt_ars(req.total_cents) if req.total_cents else None,
+        "meal": req.meal, "included_in_plan": req.payment_method == INCLUDED,
         "priority": req.priority, "priority_reason": req.priority_reason, "status": req.status,
         "assigned_to": req.assigned_to, "eta_minutes": req.eta_minutes, "version": req.version,
         "pending_change": req.pending_change_json, "change_status": req.change_status,

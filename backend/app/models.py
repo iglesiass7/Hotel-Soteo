@@ -83,8 +83,6 @@ class Booking(Base):
     checked_in_by: Mapped[int | None] = mapped_column(ForeignKey("staff_users.id"), nullable=True)
     checked_out_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     checked_out_by: Mapped[int | None] = mapped_column(ForeignKey("staff_users.id"), nullable=True)
-    room_pin_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    room_pin_attempts: Mapped[int] = mapped_column(Integer, default=0)
     conversation_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     idempotency_key: Mapped[str | None] = mapped_column(String(100), unique=True, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc)
@@ -214,7 +212,8 @@ class RoomRequest(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     items_json: Mapped[list] = mapped_column(JSON, default=list)
     total_cents: Mapped[int] = mapped_column(Integer, default=0)
-    payment_method: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    payment_method: Mapped[str | None] = mapped_column(String(20), nullable=True)  # to_be_defined | included_in_plan
+    meal: Mapped[str | None] = mapped_column(String(10), nullable=True)  # almuerzo | cena (franja del pedido de comida)
     priority: Mapped[str] = mapped_column(String(10), default="normal")
     priority_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     scope: Mapped[str] = mapped_column(String(10), default="room")  # room | global

@@ -155,6 +155,8 @@ export interface RoomRequest {
   description: string;
   items: { name: string; quantity: number; unit_price_cents?: number }[] | null;
   total_text: string | null;
+  meal: "almuerzo" | "cena" | null;
+  included_in_plan: boolean;
   priority: "urgent" | "medium" | "normal" | string;
   priority_reason: string | null;
   status: "pending" | "in_progress" | "ready" | "completed" | "cancelled" | string;
